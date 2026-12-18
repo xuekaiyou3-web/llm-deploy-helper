@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang='zh-CN'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<meta name='theme-color' content='#0b1f16'>
+<title>本地大模型部署助手 v3</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1f16;--surface:#10281c;--border:rgba(180,222,194,.16);--text:#e6f2e9;--muted:#a0b9a7;--mint:#7ee2a8;--amber:#f2c879;--red:#ff9999;--blue:#78c8df;--radius:18px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);line-height:1.65;background:radial-gradient(ellipse at 15% -10%,rgba(58,125,81,.23),transparent 42%),var(--bg)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}button,input,select,textarea,a,summary,[tabindex]{-webkit-tap-highlight-color:transparent}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}a{color:var(--mint);text-underline-offset:3px}button{touch-action:manipulation}h1,h2,h3,p{overflow-wrap:anywhere}.hidden{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.skip-link{position:fixed;z-index:100;top:8px;left:12px;transform:translateY(-160%);padding:9px 14px;background:var(--bg);border:1px solid var(--mint);border-radius:8px}.skip-link:focus{transform:none}.shell{width:min(1280px,calc(100% - 36px));margin:auto;min-width:0}header{padding:32px 0 20px}.brand-row{display:flex;align-items:center;gap:13px}.brand-icon{width:48px;height:48px;flex:none;display:grid;place-items:center;border:1px solid rgba(126,226,168,.3);border-radius:15px;color:var(--mint);background:rgba(126,226,168,.1)}.brand-icon svg{width:27px;height:27px}.brand-copy{min-width:0}h1{margin:0;font-size:clamp(23px,3.8vw,34px);line-height:1.3;letter-spacing:-.03em}.version{color:var(--mint);font-size:.48em;vertical-align:middle;border:1px solid var(--border);border-radius:7px;padding:2px 6px;letter-spacing:0;white-space:nowrap}.subtitle{margin:7px 0 0;color:var(--muted);font-size:13px}.header-actions{margin-left:auto;display:flex;gap:10px;align-items:center}.header-tag{padding:6px 10px;border:1px solid var(--border);border-radius:99px;color:var(--mint);font-size:11px;white-space:nowrap}.share-status{margin:12px 0 0;color:var(--muted);font-size:11px;text-align:right;overflow-wrap:anywhere}main{padding-bottom:22px}.layout{display:grid;grid-template-columns:minmax(315px,.85fr) minmax(0,1.4fr);gap:20px;align-items:start}.layout>*,.right-column>*{min-width:0}.panel{border:1px solid var(--border);border-radius:var(--radius);background:linear-gradient(155deg,rgba(20,48,33,.97),rgba(14,36,25,.97));box-shadow:0 14px 38px rgba(0,0,0,.14);min-width:0}.panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:21px 22px 0}.panel-heading h2{margin:0;font-size:17px}.panel-heading p{margin:4px 0 0;color:var(--muted);font-size:12px}.panel-content{padding:18px 22px 22px}.section-label{margin:22px 0 11px;color:#c9dccf;font-size:11px;font-weight:700;letter-spacing:.08em}.section-label:first-child{margin-top:0}.field{margin-bottom:14px}.field:last-child{margin-bottom:0}.field-label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}.field-label label{color:#d7e7dc;font-size:13px;font-weight:600}.field-hint{color:var(--muted);font-size:10px;text-align:right}select,input[type=number],input[type=text],input[type=search]{width:100%;min-width:0;min-height:42px;border:1px solid rgba(180,222,194,.2);border-radius:10px;background:#0b2117;padding:9px 11px}select:hover,input:hover{border-color:rgba(126,226,168,.45)}select{cursor:pointer}input::placeholder{color:#8ca493}input[aria-invalid=true]{border-color:var(--amber)}.model-meta,.device-meta{margin-top:8px;padding:10px;border-radius:9px;background:rgba(4,17,10,.3);color:var(--muted);font-size:11px;overflow-wrap:anywhere}.model-meta p,.device-meta p{margin:0 0 5px}.model-meta p:last-child,.device-meta p:last-child{margin-bottom:0}.meta-feature{color:#c2d8c9}.custom-grid,.gpu-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:11px}.custom-grid .field,.gpu-fields .field{margin:0}.custom-grid label,.gpu-fields label{display:block;margin:0 0 5px;color:var(--muted);font-size:11px}.custom-grid input{min-height:38px;padding:7px 9px}.picker{position:relative}.picker-input{position:relative}.picker-input input{padding-right:44px}.picker-toggle{position:absolute;right:3px;top:3px;bottom:3px;width:36px;border:0;border-radius:8px;background:transparent;color:var(--mint)}.model-list{position:absolute;z-index:20;top:calc(100% + 6px);left:0;right:0;max-height:340px;overflow-y:auto;overscroll-behavior:contain;border:1px solid rgba(126,226,168,.4);border-radius:12px;background:#0a2116;box-shadow:0 16px 38px rgba(0,0,0,.4);padding:5px}.picker-option{padding:9px 10px;border:1px solid transparent;border-radius:8px;cursor:pointer}.picker-option.active{background:rgba(126,226,168,.13);border-color:rgba(126,226,168,.3)}.picker-option[aria-selected=true] .option-name{color:var(--mint)}.option-name{font-size:12px}.option-meta,.picker-empty{color:var(--muted);font-size:10px}.picker-empty{padding:15px}.quant-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quant-option{position:relative}.quant-option input{position:absolute;opacity:0;width:1px;height:1px}.quant-option label{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:42px;padding:8px 9px;border:1px solid var(--border);border-radius:9px;background:rgba(6,22,13,.38);color:#bfd2c5;cursor:pointer;font-size:12px}.quant-option small{color:var(--muted);font-size:9px;white-space:nowrap}.quant-option input:checked+label{color:var(--mint);border-color:rgba(126,226,168,.6);background:rgba(126,226,168,.1)}.quant-option input:focus-visible+label{outline:3px solid var(--mint);outline-offset:3px}.context-row{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:12px;align-items:center}input[type=range]{width:100%;height:6px;margin:12px 0;accent-color:var(--mint);cursor:pointer}.range-caption{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}.input-suffix{position:relative}.input-suffix input{padding-right:31px;font-size:12px}.input-suffix span{position:absolute;top:50%;right:9px;transform:translateY(-50%);color:var(--muted);font-size:10px;pointer-events:none}.context-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.small-btn{min-height:32px;border:1px solid var(--border);border-radius:7px;padding:4px 9px;color:#bdd1c3;background:rgba(4,17,10,.25);font-size:11px}.small-btn:hover{color:var(--mint);border-color:rgba(126,226,168,.5)}.notice{margin-top:9px;padding:9px 10px;border:1px solid rgba(242,200,121,.3);border-radius:9px;background:rgba(242,200,121,.07);color:var(--amber);font-size:11px}.notice.danger{border-color:rgba(255,119,119,.3);background:rgba(255,119,119,.06);color:#ffb0a8}.right-column{display:grid;gap:20px;min-width:0}.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{min-width:0;padding:13px 11px;border:1px solid var(--border);border-radius:12px;background:rgba(5,20,12,.28)}.metric-label{color:var(--muted);font-size:10px}.metric-value{margin-top:5px;font-size:clamp(16px,2vw,23px);font-weight:700;letter-spacing:-.03em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.metric-unit{margin-left:3px;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:0}.metric.total .metric-value{color:var(--mint)}#overheadMetric{font-size:17px}.memory-card{margin-top:14px;padding:15px;border:1px solid var(--border);border-radius:13px;background:rgba(5,20,12,.28)}.memory-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}.memory-top strong{font-size:13px}.memory-top span{color:var(--muted);font-size:11px;text-align:right}.bar-track{position:relative;display:flex;height:16px;overflow:hidden;border-radius:99px;background:rgba(156,181,164,.12)}.bar-segment{flex-shrink:0;height:100%;transition:width .15s}.bar-weight{background:#55c98a}.bar-kv{background:#70bad2}.bar-overhead{background:#d8b766}.bar-over .bar-weight{background:#e35d62}.bar-over .bar-kv{background:#f07c74}.bar-over .bar-overhead{background:#ffad72}.capacity-marker{position:absolute;right:0;top:0;width:2px;height:100%;background:#f4f7f4}.bar-scale{display:flex;justify-content:space-between;margin-top:5px;color:var(--muted);font-size:10px}.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;color:#b6c9bc;font-size:11px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:8px;height:8px;border-radius:3px;background:#55c98a}.legend .kv-dot{background:#70bad2}.legend .overhead-dot{background:#d8b766}.memory-note,.pressure-note{margin:10px 0 0;color:var(--muted);font-size:11px}.pressure-note{padding:11px 12px;border-radius:10px;background:rgba(120,200,223,.06);border:1px solid rgba(120,200,223,.16);color:#bfd9dd}.verdict-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:14px}.verdict{display:flex;align-items:center;gap:9px;min-height:44px;padding:9px 12px;border:1px solid rgba(126,226,168,.25);border-radius:10px;background:rgba(126,226,168,.06);font-size:12px}.verdict-dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--mint)}.verdict.tight{border-color:rgba(242,200,121,.3);background:rgba(242,200,121,.06)}.verdict.tight .verdict-dot{background:var(--amber)}.verdict.fail{border-color:rgba(255,119,119,.3);background:rgba(255,119,119,.06)}.verdict.fail .verdict-dot{background:var(--red)}.remaining{text-align:right}.remaining small{display:block;color:var(--muted);font-size:10px}.remaining strong{font-size:15px}.remaining.negative strong{color:var(--red)}.speed-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:13px;padding-top:12px;border-top:1px solid var(--border)}.speed-title{color:var(--muted);font-size:12px}.speed-value{color:#d8edf1;font-size:16px}.speed-note{width:100%;color:var(--muted);font-size:10px}.recommend-heading{margin:20px 0 10px;font-size:13px}.recommend-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.recommend-card{min-width:0;padding:12px;border:1px solid var(--border);border-radius:11px;background:rgba(5,20,12,.25)}.recommend-card.best{border-color:rgba(126,226,168,.4);background:rgba(126,226,168,.055)}.recommend-title{color:var(--muted);font-size:10px}.recommend-quant{margin-top:5px;color:var(--mint);font-size:14px;font-weight:700}.recommend-detail{margin-top:4px;color:#b0c5b7;font-size:10px}.recommend-empty{color:var(--red)}.tabs{display:flex;gap:5px;width:fit-content;max-width:100%;padding:4px;border-radius:11px;background:rgba(4,17,10,.4)}.tab{border:0;border-radius:8px;padding:9px 13px;color:var(--muted);background:transparent;font-size:12px}.tab.active{color:var(--mint);background:rgba(126,226,168,.12)}.command-pane{display:none;margin-top:14px}.command-pane.active{display:block}.command-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}.command-head strong{font-size:12px}.copy-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border:1px solid rgba(126,226,168,.35);border-radius:8px;padding:8px 11px;color:var(--mint);background:rgba(126,226,168,.07);font-size:11px;white-space:nowrap}.copy-btn:hover{background:rgba(126,226,168,.15)}.codebox{width:100%;min-width:0;min-height:160px;display:block;resize:vertical;border:1px solid var(--border);border-radius:10px;padding:12px;color:#c8e2d0;background:#081a11;font:11px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow:auto}.command-note{margin:8px 0 0;color:var(--muted);font-size:11px}#copyFallback{margin-bottom:18px}#copyFallbackText{min-height:90px;white-space:pre-wrap;overflow-wrap:anywhere}.compare-panel,.report-panel{margin-top:20px}.compare-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-bottom:12px}.count-badge{padding:4px 9px;border:1px solid var(--border);border-radius:99px;color:var(--mint);font-size:11px;white-space:nowrap}.compare-chips{display:flex;flex-wrap:wrap;gap:7px;flex:1}.model-chip{min-height:34px;border:1px solid rgba(126,226,168,.3);border-radius:8px;padding:5px 9px;background:rgba(126,226,168,.07);color:#c9e8d4;font-size:11px}.model-chip:hover{border-color:var(--mint)}.compare-picker{margin-bottom:16px;border:1px solid var(--border);border-radius:11px;background:rgba(4,17,10,.22)}summary{cursor:pointer}.compare-picker summary{padding:11px 13px;color:#c8dccf;font-size:12px}.compare-picker-content{padding:0 13px 13px}#compareSearch{min-height:39px;font-size:12px}.compare-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:7px;max-height:315px;overflow-y:auto;margin-top:11px;padding:3px}.compare-option{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid transparent;border-radius:8px;color:#bdcfc2;cursor:pointer;font-size:11px}.compare-option:has(input:checked){border-color:rgba(126,226,168,.3);background:rgba(126,226,168,.05)}.compare-option input{accent-color:var(--mint);margin-top:4px;flex:none}.compare-option.disabled{opacity:.45}.compare-status{margin:9px 0 0;color:var(--muted);font-size:11px}.table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--border);border-radius:12px}table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;font-variant-numeric:tabular-nums}caption{padding:12px;text-align:left;color:var(--muted);font-size:11px;background:rgba(4,17,10,.2)}th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}thead th{min-width:170px;background:#102b1d}thead th:first-child{min-width:140px}tbody th{font-weight:500;color:#bfd2c5;white-space:nowrap}tbody td{min-width:170px}tbody tr:last-child>*{border-bottom:0}.compare-model-btn{padding:0;border:0;text-align:left;color:var(--text);background:transparent;font-size:12px;font-weight:700}.compare-model-btn:hover{color:var(--mint);text-decoration:underline}.table-meta{display:block;margin-top:5px;font-size:10px;font-weight:400;color:var(--muted)}.table-warning{color:var(--amber)}.quant-group th{padding:9px 13px;color:var(--mint);font-size:11px;font-weight:700;background:rgba(126,226,168,.045)}.quant-group.current th{background:rgba(126,226,168,.12)}td.best{background:rgba(126,226,168,.12);color:var(--mint);font-weight:700;box-shadow:inset 0 0 0 1px rgba(126,226,168,.12)}.fit-pass{color:var(--mint)}.fit-tight{color:var(--amber)}.fit-fail{color:var(--red)}.compare-empty{padding:28px 14px;border:1px dashed var(--border);border-radius:12px;color:var(--muted);text-align:center;font-size:12px}.preset-panel{margin-bottom:20px}.preset-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.preset-btn{display:flex;flex-direction:column;gap:4px;text-align:left;min-height:86px;padding:12px;border:1px solid var(--border);border-radius:11px;background:rgba(5,20,12,.3)}.preset-btn strong{color:#d7e7dc;font-size:12px}.preset-btn span{color:var(--muted);font-size:10px}.preset-btn:hover,.preset-btn[aria-pressed=true]{border-color:rgba(126,226,168,.6);background:rgba(126,226,168,.09)}.preset-btn[aria-pressed=true] strong{color:var(--mint)}.preset-status{margin:10px 0 0;color:var(--muted);font-size:11px}.report-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.report-preview{margin-top:14px}.report-preview summary{color:#c8dccf;font-size:12px;padding:5px 0 10px}#reportMarkdown{min-height:290px;white-space:pre-wrap;overflow-wrap:anywhere}.print-only{display:none}footer{padding:0 0 28px;color:#94ac9c;font-size:11px;line-height:1.8}footer p{margin:0 0 9px}footer strong{color:#bed1c4;font-weight:600}.changelog{margin-top:14px;padding:11px 13px;border:1px solid var(--border);border-radius:10px}.changelog summary{color:#c6dbcd}.changelog ul{margin:9px 0 0;padding-left:20px}#result-title{scroll-margin-top:20px}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(300px,.9fr) minmax(0,1.1fr);gap:14px}.panel-heading,.panel-content{padding-left:17px;padding-right:17px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recommend-grid{grid-template-columns:1fr}.recommend-card{display:grid;grid-template-columns:115px 1fr;column-gap:7px;align-items:baseline}.recommend-title{grid-row:span 2}.recommend-quant{margin-top:0}.header-tag{display:none}.preset-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.shell{width:calc(100% - 24px)}header{padding:23px 0 17px}.brand-row{flex-wrap:wrap;gap:11px}.brand-icon{width:42px;height:42px}.brand-copy{flex:1;min-width:200px}.header-actions{margin-left:53px}.share-status{text-align:left}.layout{grid-template-columns:1fr}.right-column{gap:14px}.panel-heading{padding-top:18px}.panel-content{padding:17px}.recommend-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.recommend-card{display:block;padding:10px 8px}.recommend-quant{margin-top:5px;font-size:13px}.recommend-detail{font-size:10px}.compare-panel,.report-panel{margin-top:14px}.compare-options{grid-template-columns:repeat(2,minmax(0,1fr))}.compare-chips{flex-basis:100%}.preset-panel{margin-bottom:14px}.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.preset-btn:last-child{grid-column:1/-1;min-height:68px}input[type=number],input[type=text],input[type=search],select{font-size:16px}.input-suffix input{font-size:16px}.custom-grid input{font-size:16px}}
+@media(max-width:390px){.panel-content{padding:14px}.panel-heading{padding-left:14px;padding-right:14px}.quant-option label{padding:7px;font-size:11px}.quant-option small{font-size:8px}.context-row{grid-template-columns:minmax(0,1fr) 119px;gap:8px}.verdict-row{grid-template-columns:1fr}.remaining{text-align:left}.tabs{width:100%}.tab{flex:1;padding:9px 7px}.compare-options{grid-template-columns:1fr}.recommend-grid{grid-template-columns:1fr}.recommend-card{display:grid;grid-template-columns:115px 1fr;gap:4px}.recommend-quant{margin-top:0}.brand-copy{min-width:180px}.field-label{align-items:flex-start}.report-actions .copy-btn{flex:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@page{margin:16mm}
+@media print{ :root{color-scheme:light}body{min-height:0;background:#fff!important;color:#111!important;font-size:10pt}.shell{width:auto;margin:0}.skip-link,header,footer,#copyFallback,#copyFeedback,.preset-panel,.layout,.compare-panel,noscript{display:none!important}main{padding:0}#reportPanel{display:block!important;margin:0;border:0;border-radius:0;background:#fff;box-shadow:none}#reportPanel>.panel-heading,#reportPanel .report-screen{display:none!important}.print-only{display:block!important}#printReport{color:#111;background:#fff}#printReport h1{font-size:19pt;letter-spacing:0;margin:0 0 8pt}#printReport h2{font-size:13pt;margin:16pt 0 6pt;break-after:avoid}#printReport h3{font-size:11pt;margin:12pt 0 5pt;break-after:avoid}#printReport p,#printReport li{font-size:10pt;line-height:1.6}#printReport table{font-size:9pt;border-collapse:collapse;width:100%;margin:8pt 0}#printReport th,#printReport td{min-width:0;white-space:normal;padding:5pt 7pt;color:#111;background:#fff;border:1px solid #bbb;overflow-wrap:anywhere}#printReport th{width:30%;font-weight:600}#printReport tr{break-inside:avoid}#printReport pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font:8pt/1.5 ui-monospace,Consolas,monospace;padding:8pt;border:1px solid #bbb;background:#fff;color:#111}#printReport a{color:#111;text-decoration:none}#printReport ul{padding-left:18pt} }
+</style>
+</head>
+<body>
+<a class='skip-link' href='#result-title'>跳到估算结果</a>
+<div class='shell'>
+<header>
+  <div class='brand-row'>
+    <div class='brand-icon' aria-hidden='true'><svg viewBox='0 0 24 24' fill='none'><path d='M12 21s7.2-3.5 7.2-9.5V5.2L12 2.5 4.8 5.2v6.3C4.8 17.5 12 21 12 21Z' stroke='currentColor' stroke-width='1.6'/><path d='M8 13.2c3.7-.2 6.2-2.1 7.7-5.1.6 4.7-1.7 7.4-6.1 7.8M8.7 16c-.1-2.4-.8-4.1-2.1-5.2' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg></div>
+    <div class='brand-copy'><h1>本地大模型部署助手 <span class='version'>v3</span></h1><p class='subtitle'>从场景出发，估算占用、对比模型，带走一份部署报告。</p></div>
+    <div class='header-actions'><span class='header-tag'>本地计算 · 离线可用</span><button class='copy-btn' id='shareButton' type='button'>复制分享链接</button></div>
+  </div>
+  <p class='share-status' id='shareStatus' role='status'>参数自动同步至 URL，分享链接可恢复配置。</p>
+</header>
+<noscript><p class='notice'>此工具需要启用浏览器 JavaScript；所有计算均在本地完成。</p></noscript>
+<div class='hidden' id='copyFallback'><label for='copyFallbackText' class='command-note'>自动复制不可用，请复制下方已选中的文本：</label><textarea class='codebox' id='copyFallbackText' readonly spellcheck='false'></textarea></div>
+<p id='copyFeedback' class='sr-only' role='status' aria-live='polite'></p>
+<main>
+  <section class='panel preset-panel' aria-labelledby='preset-title'>
+    <div class='panel-heading'><div><h2 id='preset-title'>场景预设 · 一键开始</h2><p>一次设好模型、权重量化、KV、上下文、并发与设备，随后可继续微调。</p></div></div>
+    <div class='panel-content'><div class='preset-grid' id='presetGrid'></div><p class='preset-status' id='presetStatus' role='status'>选择接近你的使用场景的预设。</p></div>
+  </section>
+  <div class='layout'>
+    <section class='panel' aria-labelledby='input-title'>
+      <div class='panel-heading'><div><h2 id='input-title'>部署参数</h2><p>调整配置，计算、对比、命令与报告实时更新</p></div></div>
+      <div class='panel-content'>
+        <div class='section-label'>模型</div>
+        <div class='field'>
+          <div class='field-label'><label for='modelSearch'>模型选择</label><span class='field-hint' id='modelCount'></span></div>
+          <select id='modelSelect' class='hidden' aria-hidden='true' tabindex='-1'></select>
+          <div class='picker' id='modelPicker'><div class='picker-input'><input id='modelSearch' type='text' role='combobox' autocomplete='off' spellcheck='false' aria-autocomplete='list' aria-expanded='false' aria-controls='modelOptions' aria-haspopup='listbox' placeholder='输入名称、参数量或 MoE 搜索'><button class='picker-toggle' id='modelToggle' type='button' aria-label='展开或收起模型列表' aria-controls='modelOptions' aria-expanded='false'>▾</button></div><div class='model-list hidden' id='modelOptions' role='listbox' aria-label='模型搜索结果'></div></div>
+          <div class='model-meta' id='modelMeta'></div>
+          <div class='custom-grid hidden' id='customModelFields'>
+            <div class='field'><label for='customParams'>参数量（B）</label><input id='customParams' type='number' min='0.1' max='2000' step='any' value='7'></div>
+            <div class='field'><label for='customLayers'>层数</label><input id='customLayers' type='number' min='1' max='512' step='1' value='32'></div>
+            <div class='field'><label for='customHidden'>隐藏维度</label><input id='customHidden' type='number' min='1' max='65536' step='1' value='4096'></div>
+            <div class='field'><label for='customKvHeads'>KV 头数</label><input id='customKvHeads' type='number' min='1' max='512' step='1' value='8'></div>
+            <div class='field'><label for='customAttentionHeads'>注意力头数（0 = 未知）</label><input id='customAttentionHeads' type='number' min='0' max='512' step='1' value='0'></div>
+            <div class='field'><label for='customHeadDim'>头维度（0 = 自动）</label><input id='customHeadDim' type='number' min='0' max='8192' step='1' value='0'></div>
+            <div class='field'><label for='customActiveParams'>MoE 激活参数 B（0 = 稠密）</label><input id='customActiveParams' type='number' min='0' max='2000' step='any' value='0'></div>
+            <div class='field'><label for='customMaxContext'>上下文上限（tokens）</label><input id='customMaxContext' type='number' min='128' max='1048576' step='1' value='32768'></div>
+            <div class='field'><label for='customModelName'>模型文件名前缀</label><input id='customModelName' type='text' maxlength='40' value='Custom-7B'></div>
+          </div>
+        </div>
+        <div class='section-label'>权重量化</div>
+        <div class='quant-grid' id='quantGrid' role='radiogroup' aria-label='权重量化等级'></div>
+        <div class='section-label'>推理配置</div>
+        <div class='field'>
+          <div class='field-label'><label for='contextRange'>每个请求的上下文长度</label><span class='field-hint' id='contextDisplay'>8K tokens</span></div>
+          <div class='context-row'><div><input id='contextRange' type='range' min='128' max='1048576' step='1' value='8192' aria-label='上下文长度滑杆'><div class='range-caption'><span>128</span><span>1M</span></div></div><div class='input-suffix'><input id='contextNumber' type='number' min='128' max='1048576' step='1' value='8192' aria-label='每请求上下文长度数值'><span>tok</span></div></div>
+          <div class='context-presets' aria-label='上下文快捷设置'><button class='small-btn' type='button' data-context='4096'>4K</button><button class='small-btn' type='button' data-context='8192'>8K</button><button class='small-btn' type='button' data-context='32768'>32K</button><button class='small-btn' type='button' data-context='131072'>128K</button><button class='small-btn' type='button' data-context='1000000'>100 万</button></div>
+          <div class='notice hidden' id='contextWarning' role='status'></div>
+        </div>
+        <div class='field'><div class='field-label'><label for='batchInput'>并发请求数（Batch）</label><span class='field-hint'>每请求分配完整上下文 KV</span></div><input id='batchInput' type='number' min='1' max='128' step='1' value='1'></div>
+        <div class='field'><div class='field-label'><label for='kvCacheSelect'>KV Cache 精度</label><span class='field-hint'>独立于权重量化</span></div><select id='kvCacheSelect' aria-describedby='kvCacheHint'><option value='fp16'>FP16 · 2 字节 / 元素</option><option value='q8'>Q8 · 约 1.0625 字节 / 元素</option><option value='q4'>Q4 · 约 0.5625 字节 / 元素</option></select><p class='command-note' id='kvCacheHint'>Q8 / Q4 按 Q8_0 / Q4_0 块格式估算，包含近似块开销；低精度可能影响质量，支持程度取决于框架与架构。</p></div>
+        <div class='section-label'>显卡与内存</div>
+        <div class='field'>
+          <div class='field-label'><label for='gpuSelect'>设备选择</label><span class='field-hint'>以下容量和带宽均为单卡规格</span></div><select id='gpuSelect'></select>
+          <div class='gpu-fields hidden' id='customGpuFields'><div class='field'><label for='customVram'>单卡显存（GB）</label><input id='customVram' type='number' min='1' max='2048' step='any' value='24'></div><div class='field'><label for='customBandwidth'>单卡带宽（GB/s）</label><input id='customBandwidth' type='number' min='1' max='10000' step='any' value='1000'></div></div>
+        </div>
+        <div class='field'><div class='field-label'><label for='gpuCount'>显卡数量</label><span class='field-hint'>同机、同型号估算</span></div><select id='gpuCount' aria-describedby='gpuCountHint'><option value='1'>1 张 · 单设备</option><option value='2'>2 张 · 双卡</option><option value='4'>4 张 · 四卡</option></select><p class='command-note' id='gpuCountHint'>多卡容量相加；多卡带宽按每卡约 85% 并行效率折算。</p><div class='device-meta' id='gpuMeta'></div></div>
+        <div class='notice hidden' id='inputNotice' role='status'></div>
+      </div>
+    </section>
+    <div class='right-column'>
+      <section class='panel result-panel' aria-labelledby='result-title'>
+        <div class='panel-heading'><div><h2 id='result-title' tabindex='-1'>显存估算</h2><p id='resultDevice'>当前设备 · 实时计算</p></div></div>
+        <div class='panel-content'>
+          <div class='metric-grid'><div class='metric'><div class='metric-label'>完整权重占用</div><div class='metric-value' id='weightMetric'>—</div></div><div class='metric'><div class='metric-label' id='kvMetricLabel'>KV Cache</div><div class='metric-value' id='kvMetric'>—</div></div><div class='metric'><div class='metric-label'>运行时开销范围</div><div class='metric-value' id='overheadMetric'>0.50–1.50<span class='metric-unit'>GB</span></div></div><div class='metric total'><div class='metric-label'>预计总占用 · 开销取 1 GB</div><div class='metric-value' id='totalMetric'>—</div></div></div>
+          <div class='memory-card'><div class='memory-top'><strong>显存占用比例</strong><span id='barSummary'>—</span></div><div class='bar-track' id='barTrack' role='img' aria-label='显存占用堆叠图'><div class='bar-segment bar-weight' id='weightBar'></div><div class='bar-segment bar-kv' id='kvBar'></div><div class='bar-segment bar-overhead' id='overheadBar'></div><div class='capacity-marker' aria-hidden='true'></div></div><div class='bar-scale'><span>0 GB</span><span id='capacityLabel'>标称容量 — GB</span></div><div class='legend'><span><i></i>权重</span><span><i class='kv-dot'></i>KV / 注意力状态</span><span><i class='overhead-dot'></i>运行时开销</span></div><p class='memory-note' id='kvNote'></p></div>
+          <div class='verdict-row'><div class='verdict' id='verdict' role='status'><i class='verdict-dot' aria-hidden='true'></i><span id='verdictText'>正在计算…</span></div><div class='remaining' id='remainingBox'><small>预计剩余显存</small><strong id='remainingValue'>— GB</strong></div></div>
+          <div class='speed-row'><span class='speed-title'>单请求解码速度估算</span><strong class='speed-value' id='speedValue'>—</strong><span class='speed-note' id='speedNote'></span></div><p class='pressure-note' id='pressureNote'></p>
+          <h3 class='recommend-heading'>量化推荐</h3><div class='recommend-grid' id='recommendGrid'></div><p class='command-note'>按权重字节数从高到低选择满足余量的方案；余量不能保证速度，跨格式也不代表实测质量排序。</p>
+        </div>
+      </section>
+      <section class='panel commands' aria-labelledby='commands-title'>
+        <div class='panel-heading'><div><h2 id='commands-title'>启动命令生成器</h2><p>同步模型、权重、KV、上下文、并发与卡数；请准备对应模型文件。</p></div></div>
+        <div class='panel-content'>
+          <div class='tabs' role='tablist' aria-label='推理框架'><button class='tab active' type='button' id='tab-llama' role='tab' aria-selected='true' aria-controls='pane-llama' data-tab='llama'>llama.cpp</button><button class='tab' type='button' id='tab-ollama' role='tab' aria-selected='false' aria-controls='pane-ollama' data-tab='ollama' tabindex='-1'>Ollama</button><button class='tab' type='button' id='tab-vllm' role='tab' aria-selected='false' aria-controls='pane-vllm' data-tab='vllm' tabindex='-1'>vLLM</button></div>
+          <div class='command-pane active' id='pane-llama' role='tabpanel' aria-labelledby='tab-llama'><div class='command-head'><strong>llama-cli / llama-server</strong><button class='copy-btn' type='button' data-copy='llamaCommand'>一键复制</button></div><textarea class='codebox' id='llamaCommand' readonly spellcheck='false' aria-label='llama.cpp 命令'></textarea><p class='command-note' id='llamaNote'></p></div>
+          <div class='command-pane' id='pane-ollama' role='tabpanel' aria-labelledby='tab-ollama'><div class='command-head'><strong>Ollama 命令与 Modelfile</strong><button class='copy-btn' type='button' data-copy='ollamaCommand'>一键复制</button></div><textarea class='codebox' id='ollamaCommand' readonly spellcheck='false' aria-label='Ollama 命令和 Modelfile'></textarea><p class='command-note' id='ollamaNote'></p></div>
+          <div class='command-pane' id='pane-vllm' role='tabpanel' aria-labelledby='tab-vllm'><div class='command-head'><strong>vLLM 服务命令</strong><button class='copy-btn' type='button' data-copy='vllmCommand'>一键复制</button></div><textarea class='codebox' id='vllmCommand' readonly spellcheck='false' aria-label='vLLM 命令'></textarea><p class='command-note' id='vllmNote'></p></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <section class='panel report-panel' id='reportPanel' aria-labelledby='report-title'>
+    <div class='panel-heading'><div><h2 id='report-title'>部署报告</h2><p>配置、占用、结论、推荐与三种框架命令汇总为 Markdown；打印仅包含报告。</p></div><span class='count-badge'>.md</span></div>
+    <div class='panel-content report-screen'><div class='report-actions'><button class='copy-btn' id='copyReportButton' type='button'>复制 Markdown</button><button class='copy-btn' id='downloadReportButton' type='button'>下载 .md 报告</button><button class='copy-btn' id='printReportButton' type='button'>打印报告</button></div><p class='command-note' id='reportStatus' role='status'>报告随配置实时更新。</p><details class='report-preview'><summary>展开 Markdown 报告预览</summary><label for='reportMarkdown' class='sr-only'>部署报告 Markdown 全文</label><textarea class='codebox' id='reportMarkdown' readonly spellcheck='false'></textarea></details></div>
+    <article class='print-only' id='printReport' aria-label='可打印的部署报告'></article>
+  </section>
+  <section class='panel compare-panel' aria-labelledby='compare-title'>
+    <div class='panel-heading'><div><h2 id='compare-title'>模型对比</h2><p>共用当前设备、KV 精度、每请求上下文和并发数；点击表头模型名切换主计算。</p></div><span class='count-badge' id='compareCount'>3 / 4</span></div>
+    <div class='panel-content'>
+      <div class='compare-toolbar'><div class='compare-chips' id='compareChips'></div><button class='copy-btn' id='addCurrentModel' type='button'>将当前模型加入对比</button></div>
+      <details class='compare-picker'><summary>展开模型库，勾选最多 4 个模型</summary><div class='compare-picker-content'><label class='sr-only' for='compareSearch'>搜索对比模型</label><input id='compareSearch' type='search' placeholder='搜索名称、参数量、MoE 或语音' autocomplete='off'><div class='compare-options' id='compareOptions'></div><p class='compare-status' id='compareStatus' role='status'></p></div></details>
+      <div class='table-scroll' id='compareTableWrap' tabindex='0' role='region' aria-label='模型对比表，可横向滚动'><table id='compareTable' aria-label='模型显存与速度对比'></table></div><div class='compare-empty hidden' id='compareEmpty'>尚未选择模型。展开模型库，或将当前模型加入对比。</div>
+      <p class='command-note'>窄屏可横向滑动表格，也可聚焦表格区域后使用方向键。展示 Q4_K_M、Q8_0、FP16，以及当前选择的其他权重量化。</p>
+      <p class='command-note'>绿色高亮每种量化下的最低权重、最低总占用及最高可运行估算速度；并列最佳一起高亮。最佳仅包含上下文未超限的 LLM，速度还要求模型完全驻留。高亮不代表模型质量排名。</p>
+      <p class='command-note'>主计算、推荐和对比共用同一估算函数。总占用 = 完整权重 + 所选精度的 KV / 注意力状态 + 1.00 GB 运行时开销；上下文超限时仍展示容量推算。</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <p><strong>本地大模型部署助手 v3 · 容量口径：</strong>权重按标称参数量 × 每权重字节数估算；量化为近似平均值，实际文件受块元数据、混合精度、词嵌入及视觉模块影响。普通 KV = 2 × 层数 × KV 头数 × 头维度 × 上下文 × 并发 × 每元素字节数。FP16 / Q8 / Q4 分别按 2 / 1.0625 / 0.5625 字节估算。运行时开销沿用 0.5–1.5 GB 范围，总占用统一取 1 GB。采用十进制 GB（10⁹ 字节），设备容量直接采用标称 GB，未校正 GB/GiB 与驱动占用。K = 1024 tokens，100 万 = 1,000,000 tokens。</p>
+  <p><strong>多卡口径：</strong>假设同机同型号显卡、框架可拆分权重及缓存。总显存 = 单卡容量 × 卡数；理论总带宽 = 单卡带宽 × 卡数；多卡有效带宽按每卡约 85% 效率，即理论总带宽 × 0.85，单卡不打折。此为张量并行的简化折扣，不预测特定互联性能；逐卡分配不均、通信缓冲及多进程开销可能使实际需求更高。1 GB 中值仍为全局估算，并未按卡复制。</p>
+  <p><strong>结构与上下文：</strong>结构和许可摘要参考官方仓库 config.json 与模型卡。Qwen3 采用初代 32K 原生支持口径；Qwen2.5 的 128K 标注包含需配置的 YaRN 扩展。MLA 按压缩潜变量缓存估算；MiniMax-M1 仅量化 Softmax KV，Lightning 状态维持 FP32 近似；Gemma 3 使用全长 KV 上界，未计图像缓存。Whisper 为语音识别模型，容量仅供参考，不参与 LLM 速度排名。</p>
+  <p><strong>速度口径：</strong>仅估算完全驻留时的单请求逐 token 解码：有效带宽 ÷（每 token 活跃权重读取量 + 每请求 KV / 状态读取量）× 0.7 ÷ 并发数，再取其 0.7–1.3 倍作为区间。并发按平分带宽处理，未计批次间权重复用。MoE 按激活参数估算读取量，容量按全部参数计算。长上下文计算、专家路由、算力、软件与缓存策略都会影响实测速度；不预测预填充性能。</p>
+  <p><strong>带宽来源：</strong>独立显卡使用厂商物理显存理论峰值，GDDR 带宽 = 有效速率 × 位宽 ÷ 8，不使用缓存收益换算的有效带宽。A100/H100 为所列 SXM 版本。M4 Pro 使用官方 273 GB/s；通用 Mac 条目为假设参考配置。统一内存由 CPU/GPU 和系统共享，请预留系统余量。设备区附来源链接。</p>
+  <p><strong>命令与 KV 支持：</strong>llama.cpp 使用 --cache-type-k/v，Ollama 使用 OLLAMA_KV_CACHE_TYPE 和 Flash Attention。vLLM 的 Q8 对应 FP8 KV 模板，与 Q8_0 格式不同；通用 vLLM 后端没有统一可用的 Q4 KV 参数，本页明确提供 FP16/BF16 回退模板及其容量差异。MLA、混合注意力及具体量化后端仍需核对框架版本。</p>
+  <p><strong>分享与离线：</strong>所有计算在浏览器本地完成，无联网依赖。URL 的 # 后保存配置和自定义参数，不含模型文件；可恢复 v2 和 v3 分享链接。离线分享需同时提供本 HTML；文件路径不同时，可将 # 后参数附到接收方页面地址。部署请以实际权重、框架支持和实测为准。</p>
+  <details class='changelog'><summary>v3 更新说明</summary><ul><li>新增 5 个场景预设，一键应用并定位到结果。</li><li>新增 Markdown 报告复制、下载及专用打印排版。</li><li>新增 1 / 2 / 4 卡容量与带宽估算，展示并行效率折扣。</li><li>新增 FP16 / Q8 / Q4 KV 精度，并同步三种框架模板。</li><li>保留 37 个预置模型、自定义结构、模型搜索、最多四模型对比及 hash 分享；旧链接默认恢复单卡与 FP16 KV。</li><li>完善焦点反馈、输入校验、移动端横向表格和不受支持的 KV 命令提示。</li></ul></details>
+</footer>
+</div>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const node = (tag, className, text) => {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+};
+const makeModel = (id, name, params, layers, hidden, kvHeads, attentionHeads, maxContext, license, feature, repo, extra = {}) => ({
+  id, name, params, layers, hidden, kvHeads, attentionHeads, maxContext, license, feature, repo,
+  slug: repo ? repo.split('/').pop().replace(/-Instruct$|-instruct$|-Chat$|-chat$/, '') : 'Custom-7B', ...extra
+});
+const MODELS = [
+  makeModel('qwen3-06b', 'Qwen3 0.6B', 0.6, 28, 1024, 8, 16, 32768, 'Apache-2.0', '轻量级思考与非思考双模式，适合低内存设备。', 'Qwen/Qwen3-0.6B', {headDim:128, ollama:'qwen3:0.6b'}),
+  makeModel('qwen3-17b', 'Qwen3 1.7B', 1.7, 28, 2048, 8, 16, 32768, 'Apache-2.0', '兼顾小体积与多语言能力的入门模型。', 'Qwen/Qwen3-1.7B', {headDim:128, ollama:'qwen3:1.7b'}),
+  makeModel('qwen3-4b', 'Qwen3 4B', 4, 36, 2560, 8, 32, 32768, 'Apache-2.0', '面向消费级设备的中文、多语言与推理折中选择。', 'Qwen/Qwen3-4B', {headDim:128, ollama:'qwen3:4b'}),
+  makeModel('qwen3-8b', 'Qwen3 8B', 8, 36, 4096, 8, 32, 32768, 'Apache-2.0', '通用对话与思考模式兼备的热门稠密模型。', 'Qwen/Qwen3-8B', {headDim:128, ollama:'qwen3:8b'}),
+  makeModel('qwen3-14b', 'Qwen3 14B', 14, 40, 5120, 8, 40, 32768, 'Apache-2.0', '较强的多语言、代码和推理能力，适合中高显存设备。', 'Qwen/Qwen3-14B', {headDim:128, ollama:'qwen3:14b'}),
+  makeModel('qwen3-32b', 'Qwen3 32B', 32, 64, 5120, 8, 64, 32768, 'Apache-2.0', '偏重质量的通用稠密模型，注意力头维度显式为 128。', 'Qwen/Qwen3-32B', {headDim:128, ollama:'qwen3:32b'}),
+  makeModel('qwen3-30b-a3b', 'Qwen3 30B-A3B · MoE', 30.5, 48, 2048, 4, 32, 32768, 'Apache-2.0', '总参数约 30.5B、每 token 激活约 3.3B，仍需加载完整权重。', 'Qwen/Qwen3-30B-A3B', {headDim:128, activeParams:3.3, ollama:'qwen3:30b'}),
+  makeModel('qwen25-7b', 'Qwen2.5 7B', 7, 28, 3584, 4, 28, 131072, 'Apache-2.0', '成熟的中文与结构化输出模型，长上下文需配置 YaRN。', 'Qwen/Qwen2.5-7B-Instruct', {nativeContext:32768, ollama:'qwen2.5:7b'}),
+  makeModel('qwen25-14b', 'Qwen2.5 14B', 14, 48, 5120, 8, 40, 131072, 'Apache-2.0', '通用中文与代码能力均衡，128K 需配置位置扩展。', 'Qwen/Qwen2.5-14B-Instruct', {nativeContext:32768, ollama:'qwen2.5:14b'}),
+  makeModel('qwen25-32b', 'Qwen2.5 32B', 32, 64, 5120, 8, 40, 131072, 'Apache-2.0', '适合较高质量对话和编码任务，部署成本高于小模型。', 'Qwen/Qwen2.5-32B-Instruct', {nativeContext:32768, ollama:'qwen2.5:32b'}),
+  makeModel('qwen25-72b', 'Qwen2.5 72B', 72, 80, 8192, 8, 64, 131072, 'Qwen Research 许可', '大参数通用模型，使用前应核对该尺寸的专用许可。', 'Qwen/Qwen2.5-72B-Instruct', {nativeContext:32768, ollama:'qwen2.5:72b'}),
+  makeModel('llama31-8b', 'Llama 3.1 8B', 8, 32, 4096, 8, 32, 131072, 'Llama 3.1 Community', '生态成熟的多语言通用模型，支持 128K 上下文。', 'meta-llama/Llama-3.1-8B-Instruct', {ollama:'llama3.1:8b'}),
+  makeModel('llama31-70b', 'Llama 3.1 70B', 70, 80, 8192, 8, 64, 131072, 'Llama 3.1 Community', '高质量通用模型，完整部署通常需要多卡或大内存。', 'meta-llama/Llama-3.1-70B-Instruct', {ollama:'llama3.1:70b'}),
+  makeModel('llama32-1b', 'Llama 3.2 1B', 1.24, 16, 2048, 8, 32, 131072, 'Llama 3.2 Community', '约 1.24B 参数，面向边缘端的轻量文本模型。', 'meta-llama/Llama-3.2-1B-Instruct', {ollama:'llama3.2:1b'}),
+  makeModel('llama32-3b', 'Llama 3.2 3B', 3.21, 28, 3072, 8, 24, 131072, 'Llama 3.2 Community', '约 3.21B 参数，适合轻量对话、摘要与工具调用。', 'meta-llama/Llama-3.2-3B-Instruct', {ollama:'llama3.2:3b'}),
+  makeModel('deepseek-distill-15b', 'DeepSeek-R1-Distill 1.5B', 1.5, 28, 1536, 2, 12, 131072, 'MIT；兼顾 Qwen 底座条款', '基于 Qwen2.5 的小型推理蒸馏模型。', 'deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B', {ollama:'deepseek-r1:1.5b'}),
+  makeModel('deepseek-distill-7b', 'DeepSeek-R1-Distill 7B', 7, 28, 3584, 4, 28, 131072, 'MIT；兼顾 Qwen 底座条款', '基于 Qwen2.5 的推理蒸馏模型，适合单卡体验。', 'deepseek-ai/DeepSeek-R1-Distill-Qwen-7B', {ollama:'deepseek-r1:7b'}),
+  makeModel('deepseek-distill-8b', 'DeepSeek-R1-Distill 8B', 8, 32, 4096, 8, 32, 131072, 'MIT；兼顾 Llama 3.1 条款', '基于 Llama 3.1 8B 的推理蒸馏版本。', 'deepseek-ai/DeepSeek-R1-Distill-Llama-8B', {ollama:'deepseek-r1:8b'}),
+  makeModel('deepseek-distill-14b', 'DeepSeek-R1-Distill 14B', 14, 48, 5120, 8, 40, 131072, 'MIT；兼顾 Qwen 底座条款', '基于 Qwen2.5 14B，在推理质量与部署成本间折中。', 'deepseek-ai/DeepSeek-R1-Distill-Qwen-14B', {ollama:'deepseek-r1:14b'}),
+  makeModel('deepseek-distill-32b', 'DeepSeek-R1-Distill 32B', 32, 64, 5120, 8, 40, 131072, 'MIT；兼顾 Qwen 底座条款', '较高质量的推理蒸馏模型，适合大显存部署。', 'deepseek-ai/DeepSeek-R1-Distill-Qwen-32B', {ollama:'deepseek-r1:32b'}),
+  makeModel('deepseek-distill-70b', 'DeepSeek-R1-Distill 70B', 70, 80, 8192, 8, 64, 131072, 'MIT；兼顾 Llama 3.3 条款', '基于 Llama 3.3 70B 的推理蒸馏版本。', 'deepseek-ai/DeepSeek-R1-Distill-Llama-70B', {ollama:'deepseek-r1:70b'}),
+  makeModel('deepseek-v3', 'DeepSeek V3 671B · MoE', 671, 61, 7168, 128, 128, 131072, 'DeepSeek Model License（权重）', '约 37B 激活参数，使用 MLA 压缩 KV 缓存。', 'deepseek-ai/DeepSeek-V3', {activeParams:37, kvType:'mla', kvLatent:512, ropeDim:64, ollama:'deepseek-v3:671b'}),
+  makeModel('deepseek-r1', 'DeepSeek R1 671B · MoE', 671, 61, 7168, 128, 128, 131072, 'MIT', '大型推理 MoE，约 37B 激活参数并使用 MLA。', 'deepseek-ai/DeepSeek-R1', {activeParams:37, kvType:'mla', kvLatent:512, ropeDim:64, ollama:'deepseek-r1:671b'}),
+  makeModel('glm4-9b', 'GLM-4 9B', 9, 40, 4096, 2, 32, 131072, 'GLM-4 模型许可', '中文能力突出，采用 2 个 KV 头降低缓存占用。', 'THUDM/glm-4-9b-chat', {ollama:'glm4:9b'}),
+  makeModel('glm45-air', 'GLM-4.5-Air 106B · MoE', 106, 46, 4096, 8, 96, 131072, 'MIT', '约 12B 激活参数，面向推理、代码和智能体任务。', 'zai-org/GLM-4.5-Air', {headDim:128, activeParams:12, ollama:'glm4.5-air'}),
+  makeModel('kimi-k2', 'Kimi K2 1T · MoE', 1000, 61, 7168, 64, 64, 131072, 'Modified MIT（Moonshot）', '初代 K2 约 1T 总参数、32B 激活参数，采用 MLA。', 'moonshotai/Kimi-K2-Instruct', {activeParams:32, kvType:'mla', kvLatent:512, ropeDim:64, ollama:'kimi-k2:1t'}),
+  makeModel('minimax-m1', 'MiniMax-M1 456B · MoE', 456, 80, 6144, 8, 64, 1000000, 'Apache-2.0', '约 45.9B 激活参数，混合 Lightning / Softmax 注意力，支持百万上下文。', 'MiniMaxAI/MiniMax-M1-80k', {headDim:128, activeParams:45.9, kvType:'hybrid', softmaxLayers:10, linearLayers:70, ollama:'minimax-m1'}),
+  makeModel('yi15-9b', 'Yi-1.5 9B', 9, 48, 4096, 4, 32, 4096, 'Apache-2.0', '中英双语对话模型，采用 Chat 版本 4K 上下文口径。', '01-ai/Yi-1.5-9B-Chat'),
+  makeModel('yi15-34b', 'Yi-1.5 34B', 34, 60, 7168, 8, 56, 4096, 'Apache-2.0', '较大规模中英双语模型，采用 Chat 版本 4K 上下文口径。', '01-ai/Yi-1.5-34B-Chat'),
+  makeModel('internlm3-8b', 'InternLM3 8B', 8, 48, 4096, 8, 32, 32768, 'Apache-2.0', '支持推理模式的中英文模型，采用较深的 48 层结构。', 'internlm/internlm3-8b-instruct'),
+  makeModel('baichuan2-7b', 'Baichuan2 7B', 7, 32, 4096, 32, 32, 4096, 'Baichuan 2 社区许可', '中文对话模型，采用多头注意力，KV 占用较高。', 'baichuan-inc/Baichuan2-7B-Chat'),
+  makeModel('codellama-13b', 'CodeLlama 13B', 13, 40, 5120, 40, 40, 16384, 'Llama 2 Community', '针对代码生成与补全训练，原生上下文按 16K 计算。', 'codellama/CodeLlama-13b-Instruct-hf', {ollama:'codellama:13b'}),
+  makeModel('whisper-large-v3', 'Whisper large-v3 · 非 LLM，仅参考', 1.55, 32, 1280, 20, 20, 448, 'MIT', '语音识别编码器—解码器，文本窗口 448 token，音频窗口约 30 秒。', 'openai/whisper-large-v3', {reference:true, kvType:'whisper', encoderLayers:32, audioPositions:1500, headDim:64}),
+  makeModel('mistral-7b', 'Mistral 7B', 7, 32, 4096, 8, 32, 32768, 'Apache-2.0', '采用 v0.3 指令版本，具备成熟的轻量通用模型生态。', 'mistralai/Mistral-7B-Instruct-v0.3', {ollama:'mistral:7b'}),
+  makeModel('gemma3-12b', 'Gemma 3 12B', 12, 48, 3840, 8, 16, 131072, 'Gemma 使用条款', '支持图文输入与滑窗注意力，此处仅作文本部署容量估算。', 'google/gemma-3-12b-it', {headDim:256, slidingReference:true, ollama:'gemma3:12b'}),
+  makeModel('gemma3-27b', 'Gemma 3 27B', 27, 62, 5376, 16, 32, 131072, 'Gemma 使用条款', '较大规模图文模型，滑窗可降低实际 KV，图像缓存另计。', 'google/gemma-3-27b-it', {headDim:128, slidingReference:true, ollama:'gemma3:27b'}),
+  makeModel('phi4-14b', 'Phi-4 14B', 14, 40, 5120, 10, 40, 16384, 'MIT', '偏重数学、推理与高质量合成数据训练的稠密模型。', 'microsoft/phi-4', {headDim:128, ollama:'phi4:14b'}),
+  makeModel('custom', '自定义参数量', 7, 32, 4096, 8, null, 32768, '以实际模型许可为准', '可自定义结构、上下文上限及 MoE 激活参数。', '')
+];
+const QUANTS = [
+  {id:'fp16',label:'FP16',short:'FP16',bytes:2,fileTag:'F16',format:'gguf'},
+  {id:'bf16',label:'BF16',short:'BF16',bytes:2,fileTag:'BF16',format:'gguf'},
+  {id:'q8',label:'INT8 / Q8_0',short:'Q8_0',bytes:1.0625,fileTag:'Q8_0',format:'gguf'},
+  {id:'q6k',label:'Q6_K',short:'Q6_K',bytes:.8203125,fileTag:'Q6_K',format:'gguf'},
+  {id:'q5km',label:'Q5_K_M',short:'Q5_K_M',bytes:.70875,fileTag:'Q5_K_M',format:'gguf'},
+  {id:'q4km',label:'Q4_K_M',short:'Q4_K_M',bytes:.60375,fileTag:'Q4_K_M',format:'gguf'},
+  {id:'q4_0',label:'Q4_0',short:'Q4_0',bytes:.5625,fileTag:'Q4_0',format:'gguf'},
+  {id:'q3km',label:'Q3_K_M',short:'Q3_K_M',bytes:.48875,fileTag:'Q3_K_M',format:'gguf'},
+  {id:'q2k',label:'Q2_K',short:'Q2_K',bytes:.41875,fileTag:'Q2_K',format:'gguf'},
+  {id:'awq',label:'AWQ INT4',short:'AWQ INT4',bytes:.5,format:'safetensors'},
+  {id:'gptq',label:'GPTQ INT4',short:'GPTQ INT4',bytes:.5,format:'safetensors'}
+];
+const KV_CACHES = [
+  {id:'fp16',label:'FP16',bytes:2,llama:'f16',ollama:'f16'},
+  {id:'q8',label:'Q8',bytes:1.0625,llama:'q8_0',ollama:'q8_0'},
+  {id:'q4',label:'Q4',bytes:.5625,llama:'q4_0',ollama:'q4_0'}
+];
+const NVIDIA = 'https://www.nvidia.com/en-us/geforce/graphics-cards/';
+const APPLE_M4 = 'https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/';
+const GPUS = [
+  {id:'rtx3060',name:'RTX 3060 12GB',vram:12,bandwidth:360,spec:'15 Gbps GDDR6 × 192 bit ÷ 8',source:NVIDIA+'30-series/rtx-3060-3060ti/'},
+  {id:'rtx4060',name:'RTX 4060 8GB',vram:8,bandwidth:272,spec:'17 Gbps GDDR6 × 128 bit ÷ 8',source:NVIDIA+'40-series/rtx-4060-4060ti/'},
+  {id:'rtx4060ti16',name:'RTX 4060 Ti 16GB',vram:16,bandwidth:288,spec:'18 Gbps GDDR6 × 128 bit ÷ 8',source:NVIDIA+'40-series/rtx-4060-4060ti/'},
+  {id:'rtx4070',name:'RTX 4070 12GB · GDDR6X',vram:12,bandwidth:504,spec:'21 Gbps GDDR6X × 192 bit ÷ 8；非后期 GDDR6 版本',source:NVIDIA+'40-series/rtx-4070-family/'},
+  {id:'rtx4070tis',name:'RTX 4070 Ti Super 16GB',vram:16,bandwidth:672,spec:'21 Gbps GDDR6X × 256 bit ÷ 8',source:NVIDIA+'40-series/rtx-4070-family/'},
+  {id:'rtx4080',name:'RTX 4080 16GB',vram:16,bandwidth:716.8,spec:'22.4 Gbps GDDR6X × 256 bit ÷ 8；原版 4080',source:NVIDIA+'40-series/rtx-4080-family/'},
+  {id:'rtx5070ti',name:'RTX 5070 Ti 16GB',vram:16,bandwidth:896,spec:'28 Gbps GDDR7 × 256 bit ÷ 8',source:NVIDIA+'50-series/rtx-5070-family/'},
+  {id:'rtx5080',name:'RTX 5080 16GB',vram:16,bandwidth:960,spec:'30 Gbps GDDR7 × 256 bit ÷ 8',source:NVIDIA+'50-series/rtx-5080/'},
+  {id:'rtx5090',name:'RTX 5090 32GB',vram:32,bandwidth:1792,spec:'28 Gbps GDDR7 × 512 bit ÷ 8',source:NVIDIA+'50-series/rtx-5090/'},
+  {id:'rtx4090',name:'RTX 4090 24GB',vram:24,bandwidth:1008,spec:'21 Gbps GDDR6X × 384 bit ÷ 8',source:NVIDIA+'40-series/rtx-4090/'},
+  {id:'rtx3090',name:'RTX 3090 24GB',vram:24,bandwidth:936,spec:'19.5 Gbps GDDR6X × 384 bit ÷ 8',source:NVIDIA+'30-series/rtx-3090-3090ti/'},
+  {id:'rx7900xtx',name:'RX 7900 XTX 24GB',vram:24,bandwidth:960,spec:'20 Gbps GDDR6 × 384 bit ÷ 8；不采用 Infinity Cache 有效带宽',source:'https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html',amd:true},
+  {id:'a100-40',name:'A100 40GB · SXM',vram:40,bandwidth:1555,spec:'NVIDIA A100 40GB SXM 官方 HBM2 峰值',source:'https://www.nvidia.com/en-us/data-center/a100-gpu/'},
+  {id:'a100-80',name:'A100 80GB · SXM',vram:80,bandwidth:2039,spec:'NVIDIA A100 80GB SXM 官方 HBM2e 峰值；非 PCIe 版本',source:'https://www.nvidia.com/en-us/data-center/a100-gpu/'},
+  {id:'h100-80',name:'H100 80GB · SXM',vram:80,bandwidth:3350,spec:'NVIDIA H100 SXM 官方 HBM3 峰值；非 PCIe 版本',source:'https://www.nvidia.com/en-us/data-center/h100/'},
+  {id:'m4pro24',name:'Apple M4 Pro 24GB',vram:24,bandwidth:273,spec:'Apple M4 Pro 官方统一内存带宽 273 GB/s',source:APPLE_M4,unified:true},
+  {id:'m4pro48',name:'Apple M4 Pro 48GB',vram:48,bandwidth:273,spec:'Apple M4 Pro 官方统一内存带宽 273 GB/s',source:APPLE_M4,unified:true},
+  {id:'mac16',name:'Mac 统一内存 16GB · 参考',vram:16,bandwidth:120,spec:'带宽为假设参考值，不代表特定 Apple 芯片',unified:true},
+  {id:'mac32',name:'Mac 统一内存 32GB · 参考',vram:32,bandwidth:200,spec:'带宽为假设参考值，不代表特定 Apple 芯片',unified:true},
+  {id:'mac64',name:'Mac 统一内存 64GB · 参考',vram:64,bandwidth:400,spec:'带宽为假设参考值，不代表特定 Apple 芯片',unified:true},
+  {id:'custom',name:'自定义显存',vram:24,bandwidth:1000,spec:'使用输入的单卡容量及理论内存带宽'}
+];
+const NUMERIC_FIELDS = {
+  customParams:{value:7,min:.1,max:2000}, customLayers:{value:32,min:1,max:512,integer:true},
+  customHidden:{value:4096,min:1,max:65536,integer:true}, customKvHeads:{value:8,min:1,max:512,integer:true},
+  customAttentionHeads:{value:0,min:0,max:512,integer:true}, customHeadDim:{value:0,min:0,max:8192,integer:true},
+  customActiveParams:{value:0,min:0,max:2000}, customMaxContext:{value:32768,min:128,max:1048576,integer:true},
+  customVram:{value:24,min:1,max:2048}, customBandwidth:{value:1000,min:1,max:10000},
+  contextNumber:{value:8192,min:128,max:1048576,integer:true}, batchInput:{value:1,min:1,max:128,integer:true}
+};
+const PRESETS = [
+  {id:'chat8',title:'① 8GB 显卡日常聊天',detail:'Qwen3 8B · Q4_K_M · 8K · Q8 KV',model:'qwen3-8b',quant:'q4km',context:8192,gpu:'rtx4060',count:1,kv:'q8',batch:1},
+  {id:'code12',title:'② 12GB 编程助手',detail:'Qwen3 14B · Q4_K_M · 8K · Q8 KV',model:'qwen3-14b',quant:'q4km',context:8192,gpu:'rtx3060',count:1,kv:'q8',batch:1},
+  {id:'rag24',title:'③ 24GB 长上下文 RAG',detail:'Llama 3.1 8B · Q8_0 · 128K · Q8 KV',model:'llama31-8b',quant:'q8',context:131072,gpu:'rtx4090',count:1,kv:'q8',batch:1},
+  {id:'mac32',title:'④ Mac 32GB 统一内存',detail:'Qwen3 30B-A3B · Q4_K_M · 32K · Q8 KV',model:'qwen3-30b-a3b',quant:'q4km',context:32768,gpu:'mac32',count:1,kv:'q8',batch:1},
+  {id:'server',title:'⑤ 双卡 / 服务器大模型',detail:'2 × RTX 4090 · Llama 3.1 70B · 8K',model:'llama31-70b',quant:'q4km',context:8192,gpu:'rtx4090',count:2,kv:'q8',batch:1}
+];
+const DEFAULT_COMPARE = ['qwen3-8b','qwen3-14b','deepseek-distill-8b'];
+const COMPARE_QUANTS = ['q4km','q8','fp16'];
+let compareIds = [...DEFAULT_COMPARE];
+let activeTab = 'llama';
+let pickerModels = [];
+let pickerIndex = -1;
+let historyLimited = false;
+let restoreMessage = '';
+let reportText = '';
+let reportFileName = 'deployment-v3.md';
+const compareControls = new Map();
+const presetButtons = new Map();
+const copyTimers = new WeakMap();
+
+function boundedNumber(value, rule) {
+  const raw = String(value).trim();
+  let number = raw === '' ? rule.value : Number(raw);
+  if (!Number.isFinite(number)) number = rule.value;
+  number = Math.min(rule.max, Math.max(rule.min, number));
+  return rule.integer ? Math.round(number) : number;
+}
+function readNumber(id) { return boundedNumber($(id).value, NUMERIC_FIELDS[id]); }
+function getModel(id) {
+  const base = MODELS.find((item) => item.id === id) || MODELS.find((item) => item.id === 'qwen3-8b');
+  if (base.id !== 'custom') return base;
+  const params = readNumber('customParams');
+  const name = $('customModelName').value.trim().slice(0,40) || 'Custom-' + params + 'B';
+  const slug = name.replace(/[^a-zA-Z0-9._-]+/g,'-').replace(/^-+|-+$/g,'') || 'Custom-Model';
+  return {...base,name,params,layers:readNumber('customLayers'),hidden:readNumber('customHidden'),kvHeads:readNumber('customKvHeads'),attentionHeads:readNumber('customAttentionHeads') || null,headDim:readNumber('customHeadDim') || undefined,activeParams:Math.min(params,readNumber('customActiveParams')) || undefined,maxContext:readNumber('customMaxContext'),slug,repo:'',ollama:slug.toLowerCase()+':latest'};
+}
+function selectedModel() { return getModel($('modelSelect').value); }
+function selectedQuant() {
+  const input = document.querySelector('input[name=quant]:checked');
+  return QUANTS.find((item) => item.id === (input ? input.value : 'q4km')) || QUANTS[5];
+}
+function selectedCache() { return KV_CACHES.find((item) => item.id === $('kvCacheSelect').value) || KV_CACHES[0]; }
+function selectedGpu() {
+  let base = GPUS.find((item) => item.id === $('gpuSelect').value) || GPUS.find((item) => item.id === 'rtx4090');
+  if (base.id === 'custom') base = {...base,name:'自定义设备',vram:readNumber('customVram'),bandwidth:readNumber('customBandwidth')};
+  const count = base.unified ? 1 : ([1,2,4].includes(Number($('gpuCount').value)) ? Number($('gpuCount').value) : 1);
+  const efficiency = count > 1 ? .85 : 1;
+  return {...base,baseName:base.name,name:base.name+(count > 1 ? ' × '+count : ''),count,efficiency,unitVram:base.vram,unitBandwidth:base.bandwidth,vram:base.vram*count,rawBandwidth:base.bandwidth*count,bandwidth:base.bandwidth*count*efficiency};
+}
+function formatGB(value) { return value.toFixed(2); }
+function formatNumber(value) { return value.toLocaleString('zh-CN',{maximumFractionDigits:2}); }
+function formatContext(tokens) {
+  if (tokens === 1000000) return '100万';
+  if (tokens === 1048576) return '1M';
+  if (tokens < 1024) return String(tokens);
+  const k = tokens / 1024;
+  return (Number.isInteger(k) ? String(k) : k.toFixed(1)) + 'K';
+}
+function exactContext(tokens) { return formatContext(tokens)+'（'+tokens.toLocaleString('zh-CN')+' tokens）'; }
+function formatRate(value) { return value < 1 ? value.toFixed(2) : value < 10 ? value.toFixed(1) : String(Math.round(value)); }
+
+function calculateKVCacheGB(model, context, batch, cache) {
+  const dim = model.headDim || (model.attentionHeads ? model.hidden / model.attentionHeads : null);
+  const bytes = cache.bytes;
+  const precision = cache.label+'（约 '+bytes+' 字节 / 元素）';
+  if (model.kvType === 'mla') return {
+    gb:model.layers*(model.kvLatent+model.ropeDim)*context*batch*bytes/1e9,
+    note:'MLA 压缩缓存：层数 ×（'+model.kvLatent+' 维潜变量 + '+model.ropeDim+' 维 RoPE 键）× 上下文 × 并发 × '+bytes+' 字节，使用 '+precision+' 推算。后端若展开缓存或不支持该精度，实际占用会不同。'
+  };
+  if (model.kvType === 'hybrid') {
+    const softmaxBytes = 2*model.softmaxLayers*model.kvHeads*dim*context*batch*bytes;
+    const stateBytes = model.linearLayers*model.attentionHeads*dim*dim*batch*4;
+    return {gb:(softmaxBytes+stateBytes)/1e9,note:'混合注意力近似：'+model.softmaxLayers+' 层 Softmax KV 使用 '+precision+'；'+model.linearLayers+' 层 Lightning 状态仍按每头 headDim² 的 FP32 估算，未随 KV 量化缩小。实现、分块与工作区会改变占用。'};
+  }
+  if (model.kvType === 'whisper') return {
+    gb:2*model.layers*model.kvHeads*dim*(context+model.audioPositions)*batch*bytes/1e9,
+    note:'非 LLM，仅参考：32 层解码器自注意力 KV，加 1500 个音频编码位置的交叉注意力 KV，按 '+precision+' 作容量推算；不代表语音框架支持此 KV 精度，未完整计入编码器激活。'
+  };
+  const width = model.kvHeads && dim ? model.kvHeads*dim : model.hidden;
+  let note = !model.kvHeads || !dim
+    ? precision+' KV 近似：2 × 层数 × 隐藏维度 × 上下文 × 并发 × 每元素字节数；补充注意力头数或头维度可提高准确性。'
+    : precision+' KV：2 × '+model.layers+' 层 × '+model.kvHeads+' KV 头 × '+formatNumber(dim)+' 头维度 × 上下文 × 并发 × '+bytes+' 字节。';
+  if (model.slidingReference) note += ' Gemma 3 按所有层全长缓存计算上界；滑窗可降低占用，图像缓存另计。';
+  return {gb:2*model.layers*width*context*batch*bytes/1e9,note};
+}
+// 主计算、推荐、对比及报告共用此入口；运行时开销沿用 v2 的全局 1 GB 中值。
+function estimate(model, quant, context, batch, gpu, cache) {
+  const weight = model.params*quant.bytes;
+  const kvInfo = calculateKVCacheGB(model,context,batch,cache);
+  const overhead = 1;
+  const total = weight+kvInfo.gb+overhead;
+  const remaining = gpu.vram-total;
+  const fits = remaining >= 0;
+  const contextValid = context <= model.maxContext;
+  const activeWeight = (model.activeParams || model.params)*quant.bytes;
+  const kvPerRequest = kvInfo.gb/batch;
+  const pressure = activeWeight+kvPerRequest;
+  const center = pressure > 0 ? gpu.bandwidth/pressure*.7/batch : 0;
+  const speed = !model.reference && fits && contextValid ? {low:center*.7,high:center*1.3,center} : null;
+  return {weight,kv:kvInfo.gb,kvInfo,overhead,total,remaining,fits,contextValid,activeWeight,kvPerRequest,pressure,speed};
+}
+function speedText(model,result) {
+  if (model.reference) return '不适用（非 LLM）';
+  if (!result.contextValid) return '—（上下文超限）';
+  if (!result.fits) return '—（未全驻留）';
+  return formatRate(result.speed.low)+'–'+formatRate(result.speed.high)+' tok/s';
+}
+function verdictText(model,result,gpu) {
+  let text = !result.fits ? '装不下 · 预计超出 '+formatGB(-result.remaining)+' GB' : result.remaining < gpu.vram*.15 ? '刚好 · 显存余量较少' : '宽裕 · 容量预计可以装下';
+  if (!result.contextValid) text += '；上下文超限';
+  if (model.reference) text += '（非 LLM，仅参考）';
+  return text;
+}
+function getRecommendations(model,context,batch,gpu,cache) {
+  const candidates = [...QUANTS].sort((a,b) => b.bytes-a.bytes);
+  return [{title:'偏质量 · 留 10% 余量',fraction:.9,best:true},{title:'偏稳妥 · 留 25% 余量',fraction:.75},{title:'极限塞入 · 不留余量',fraction:1}].map((option) => {
+    const quant = candidates.find((item) => estimate(model,item,context,batch,gpu,cache).total <= gpu.vram*option.fraction);
+    const result = quant ? estimate(model,quant,context,batch,gpu,cache) : null;
+    let detail = result ? formatGB(result.total)+' / '+formatNumber(gpu.vram)+' GB' : '当前容量不足以容纳权重、缓存及开销。';
+    if (result && !result.contextValid) detail += ' · 上下文超限，仅容量建议';
+    else if (result && model.reference) detail += ' · 非 LLM，仅参考';
+    return {...option,quant,result,detail};
+  });
+}
+
+function populateSelectors() {
+  MODELS.forEach((model) => { const option=node('option','',model.name); option.value=model.id; $('modelSelect').appendChild(option); });
+  GPUS.forEach((gpu) => { const option=node('option','',gpu.name); option.value=gpu.id; $('gpuSelect').appendChild(option); });
+  QUANTS.forEach((quant) => {
+    const wrap=node('div','quant-option');
+    const input=node('input'); input.type='radio'; input.name='quant'; input.id='quant-'+quant.id; input.value=quant.id;
+    const label=node('label'); label.htmlFor=input.id;
+    label.append(node('span','',quant.label),node('small','','≈'+quant.bytes.toFixed(2)+' B/权重'));
+    wrap.append(input,label); $('quantGrid').appendChild(wrap); input.addEventListener('change',updateAll);
+  });
+  $('modelCount').textContent=(MODELS.length-1)+' 个预置 + 自定义';
+  MODELS.forEach((model) => {
+    const label=node('label','compare-option'); const input=node('input'); input.type='checkbox'; input.value=model.id;
+    input.setAttribute('aria-label','对比 '+model.name);
+    const title=node('span','',model.name); label.append(input,title); $('compareOptions').appendChild(label);
+    compareControls.set(model.id,{label,input,title});
+    input.addEventListener('change',() => {
+      if (input.checked) { if (compareIds.length < 4 && !compareIds.includes(model.id)) compareIds.push(model.id); }
+      else compareIds=compareIds.filter((id) => id !== model.id);
+      updateAll();
+    });
+  });
+  PRESETS.forEach((preset) => {
+    const button=node('button','preset-btn'); button.type='button'; button.setAttribute('aria-pressed','false'); button.dataset.preset=preset.id;
+    button.append(node('strong','',preset.title),node('span','',preset.detail));
+    button.addEventListener('click',() => applyPreset(preset));
+    presetButtons.set(preset.id,button); $('presetGrid').appendChild(button);
+  });
+}
+function applyPreset(preset) {
+  $('modelSelect').value=preset.model; $('quant-'+preset.quant).checked=true;
+  $('contextNumber').value=String(preset.context); $('batchInput').value=String(preset.batch);
+  $('gpuSelect').value=preset.gpu; $('gpuCount').value=String(preset.count); $('kvCacheSelect').value=preset.kv;
+  closePicker(); updateAll();
+  $('result-title').focus({preventScroll:true});
+  const reduced=typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('result-title').scrollIntoView({behavior:reduced ? 'auto' : 'smooth',block:'start'});
+}
+function syncPresets(model,quant,context,batch,gpu,cache) {
+  let matched=null;
+  PRESETS.forEach((preset) => {
+    const active=preset.model===model.id && preset.quant===quant.id && preset.context===context && preset.batch===batch && preset.gpu===gpu.id && preset.count===gpu.count && preset.kv===cache.id;
+    presetButtons.get(preset.id).setAttribute('aria-pressed',String(active));
+    if (active) matched=preset;
+  });
+  $('presetStatus').textContent=matched ? '已套用 '+matched.title+'；可继续调整，下方报告已同步。' : '选择接近你的使用场景的预设，或使用下方自定义配置。';
+}
+function searchText(model) { return [model.name,model.id,model.repo,model.params+'b',model.feature,model.license,model.activeParams ? 'moe 混合专家' : '',model.reference ? '语音 whisper 非llm' : ''].join(' ').toLowerCase(); }
+function matchesSearch(model,query) { return query.trim().toLowerCase().split(/\s+/).filter(Boolean).every((part) => searchText(model).includes(part)); }
+function pickerIsOpen() { return !$('modelOptions').classList.contains('hidden'); }
+function closePicker() {
+  $('modelOptions').classList.add('hidden');
+  $('modelSearch').setAttribute('aria-expanded','false'); $('modelToggle').setAttribute('aria-expanded','false');
+  $('modelSearch').removeAttribute('aria-activedescendant'); $('modelSearch').value=selectedModel().name;
+}
+function markPickerActive(scroll) {
+  Array.from($('modelOptions').children).forEach((option,index) => option.classList.toggle('active',index===pickerIndex));
+  const option=pickerIndex >= 0 && pickerModels[pickerIndex] ? $('model-option-'+pickerIndex) : null;
+  if (option) { $('modelSearch').setAttribute('aria-activedescendant',option.id); if (scroll) option.scrollIntoView({block:'nearest'}); }
+  else $('modelSearch').removeAttribute('aria-activedescendant');
+}
+function openPicker(query='') {
+  pickerModels=MODELS.map((model) => getModel(model.id)).filter((model) => matchesSearch(model,query));
+  const index=pickerModels.findIndex((model) => model.id===$('modelSelect').value);
+  pickerIndex=index >= 0 ? index : pickerModels.length ? 0 : -1;
+  const list=$('modelOptions'); list.replaceChildren();
+  pickerModels.forEach((model,i) => {
+    const option=node('div','picker-option'); option.id='model-option-'+i; option.setAttribute('role','option'); option.setAttribute('aria-selected',String(model.id===$('modelSelect').value));
+    option.append(node('div','option-name',model.name),node('div','option-meta','约 '+model.params+'B · '+formatContext(model.maxContext)+' 上下文'+(model.activeParams ? ' · 激活 '+model.activeParams+'B' : '')));
+    option.addEventListener('mousedown',(event) => event.preventDefault()); option.addEventListener('click',() => chooseModel(model.id)); list.appendChild(option);
+  });
+  if (!pickerModels.length) list.appendChild(node('div','picker-empty','没有匹配模型，可尝试其他关键词或选择自定义。'));
+  list.classList.remove('hidden'); $('modelSearch').setAttribute('aria-expanded','true'); $('modelToggle').setAttribute('aria-expanded','true'); markPickerActive(false);
+}
+function chooseModel(id) { if (!MODELS.some((model) => model.id===id)) return; $('modelSelect').value=id; closePicker(); updateAll(); }
+function addSource(container,text,href) { const link=node('a','',text); link.href=href; link.target='_blank'; link.rel='noopener noreferrer'; container.appendChild(link); }
+function updateModelMeta(model,context) {
+  const meta=$('modelMeta'); meta.replaceChildren();
+  let structure='约 '+model.params+'B 参数 · '+model.layers+(model.reference ? ' 层解码器 + '+model.encoderLayers+' 层编码器' : ' 层')+' · 隐藏维度 '+model.hidden+' · KV 头数 '+model.kvHeads;
+  if (model.kvType==='mla') structure+='（MLA 逻辑头，共享压缩缓存）';
+  structure+=model.attentionHeads ? ' · 注意力头 '+model.attentionHeads : ' · 注意力头数未知';
+  if (model.headDim) structure+=' · 头维度 '+model.headDim;
+  meta.appendChild(node('p','',structure));
+  let contextLine='上下文上限：'+exactContext(model.maxContext);
+  if (model.nativeContext) contextLine+='，默认 '+formatContext(model.nativeContext)+'，更长需 YaRN';
+  if (model.id.startsWith('qwen3-')) contextLine+='，按初代原生支持口径';
+  if (model.reference) contextLine+='；音频约 30 秒';
+  meta.append(node('p','',contextLine),node('p','','许可证：'+model.license));
+  if (model.activeParams) meta.appendChild(node('p','','MoE：总参数 '+model.params+'B，激活约 '+model.activeParams+'B；容量算总参数，速度算激活参数。'));
+  meta.appendChild(node('p','meta-feature',model.feature));
+  if (model.repo) addSource(meta,'官方模型卡 / 结构与许可来源 ↗','https://huggingface.co/'+model.repo);
+  const messages=[];
+  if (context > model.maxContext) messages.push('当前 '+formatNumber(context)+' tokens 超过该模型采用的上限 '+formatNumber(model.maxContext)+' tokens。容量仍按输入长度推算，速度不作可运行预测。');
+  else if (model.nativeContext && context > model.nativeContext) messages.push('当前长度超过默认 '+formatContext(model.nativeContext)+'；需自行配置模型支持的 YaRN / RoPE 扩展，生成命令未自动添加位置扩展配置。');
+  if (model.reference) messages.push('Whisper 是语音识别模型，容量仅供参考；LLM 的 tok/s 和文本部署命令不适用。');
+  $('contextWarning').textContent=messages.join(' '); $('contextWarning').classList.toggle('hidden',!messages.length); $('contextWarning').classList.toggle('danger',context > model.maxContext);
+}
+function parallelDescription(gpu) {
+  return gpu.count > 1 ? '有效带宽 = '+formatNumber(gpu.unitBandwidth)+' × '+gpu.count+' × 0.85 = '+formatNumber(gpu.bandwidth)+' GB/s；多卡张量并行按每卡约 85% 效率估算。' : '单设备有效带宽按理论峰值 '+formatNumber(gpu.bandwidth)+' GB/s 估算，不另加多卡折扣。';
+}
+function updateGpuMeta(gpu) {
+  const meta=$('gpuMeta'); meta.replaceChildren();
+  meta.append(node('p','','单设备 '+formatNumber(gpu.unitVram)+' GB · '+formatNumber(gpu.unitBandwidth)+' GB/s · '+gpu.spec),node('p','','总容量 '+formatNumber(gpu.vram)+' GB；理论总带宽 '+formatNumber(gpu.rawBandwidth)+' GB/s。'),node('p','',parallelDescription(gpu)));
+  if (gpu.source) addSource(meta,'厂商规格来源 ↗',gpu.source);
+  if (gpu.count > 1) meta.appendChild(node('p','','容量相加以框架可拆分为前提；逐卡容量、互联和通信缓冲会影响实际部署。运行时开销仍沿用全局 1 GB 中值。'));
+  if (gpu.unified) meta.appendChild(node('p','','统一内存与系统共享，请预留系统余量；不能将多台 Mac 的内存直接相加，因此卡数固定为 1。'));
+  $('gpuCountHint').textContent=gpu.unified ? '统一内存按一台设备计算，卡数固定为 1。' : '总显存按卡数相加；多卡理论总带宽乘 0.85，单卡不打折。';
+}
+function metric(id,value) { $(id).replaceChildren(document.createTextNode(formatGB(value)),node('span','metric-unit','GB')); }
+function renderBar(result,gpu) {
+  const w=Math.min(100,result.weight/gpu.vram*100);
+  const k=Math.min(Math.max(0,100-w),result.kv/gpu.vram*100);
+  const o=Math.min(Math.max(0,100-w-k),result.overhead/gpu.vram*100);
+  $('weightBar').style.width=w+'%'; $('kvBar').style.width=k+'%'; $('overheadBar').style.width=o+'%'; $('barTrack').classList.toggle('bar-over',!result.fits);
+  $('barSummary').textContent=formatGB(result.total)+' / '+formatGB(gpu.vram)+' GB · '+formatNumber(result.total/gpu.vram*100)+'%';
+  $('capacityLabel').textContent='标称总容量 '+formatGB(gpu.vram)+' GB';
+  $('barTrack').setAttribute('aria-label','权重 '+formatGB(result.weight)+' GB，KV / 状态 '+formatGB(result.kv)+' GB，开销 1 GB，总计 '+formatGB(result.total)+' GB，容量 '+formatGB(gpu.vram)+' GB'+(!result.fits ? '，已超出容量，图形在上限截断' : ''));
+}
+function renderResult(model,quant,gpu,context,batch,cache,result,recommendations) {
+  $('resultDevice').textContent=gpu.name+' · 有效带宽 '+formatNumber(gpu.bandwidth)+' GB/s · '+quant.short+' · '+cache.label+' KV';
+  $('kvMetricLabel').textContent='KV / 状态 · '+cache.label;
+  metric('weightMetric',result.weight); metric('kvMetric',result.kv); metric('totalMetric',result.total); $('kvNote').textContent=result.kvInfo.note; renderBar(result,gpu);
+  const verdict=$('verdict'); verdict.classList.toggle('fail',!result.fits); verdict.classList.toggle('tight',result.fits && (result.remaining < gpu.vram*.15 || !result.contextValid));
+  $('verdictText').textContent=verdictText(model,result,gpu); $('remainingBox').classList.toggle('negative',!result.fits); $('remainingValue').textContent=(result.remaining < 0 ? '−' : '')+formatGB(Math.abs(result.remaining))+' GB';
+  $('speedValue').textContent=speedText(model,result);
+  if (model.reference) {
+    $('speedNote').textContent='语音识别应按音频时长与实时率实测，不换算 LLM tok/s。';
+    $('pressureNote').textContent='每 token 带宽压力：Whisper 为音频编码器—解码器，不能直接套用 LLM 权重扫描模型，此项不适用。';
+  } else {
+    $('speedNote').textContent=(model.activeParams ? 'MoE 按约 '+model.activeParams+'B 激活参数读取，完整权重仍须驻留。' : '稠密模型按全部参数读取量计算。')+' 有效带宽 /（活跃权重 + 每请求 KV）× 0.7；'+batch+' 路并发平分带宽，区间为中心值的 0.7–1.3 倍。'+(gpu.count > 1 ? ' 已包含多卡 0.85 效率折扣。' : '')+' 未驻留或上下文超限不显示速度。';
+    $('pressureNote').textContent='每 token 显存带宽压力：所设满上下文下，单请求每生成 1 token 约读取 '+formatGB(result.pressure)+' GB（'+(model.activeParams ? '激活' : '全部')+'权重 '+formatGB(result.activeWeight)+' + KV / 状态 '+formatGB(result.kvPerRequest)+' GB）；压力越大，同带宽下解码越慢。'+(model.activeParams ? ' 此为理想路由近似，未计专家调度。' : '');
+  }
+  const grid=$('recommendGrid'); grid.replaceChildren();
+  recommendations.forEach((option) => {
+    const card=node('div','recommend-card'+(option.best ? ' best' : ''));
+    card.append(node('div','recommend-title',option.title),node('div','recommend-quant'+(!option.quant ? ' recommend-empty' : ''),option.quant ? option.quant.short : '无可行量化'),node('div','recommend-detail',option.detail)); grid.appendChild(card);
+  });
+}
+
+function buildCommands(model,quant,context,batch,gpu,cache) {
+  if (model.reference) {
+    $('llamaCommand').value=['# Whisper 不使用 llama.cpp 的文本 LLM 命令；以下为 whisper.cpp 示例','# 先准备 whisper.cpp 支持的模型文件与音频','whisper-cli -m ./ggml-large-v3.bin -f ./audio.wav -l zh','# 本页权重与 KV 精度不直接对应 whisper.cpp 的文件和缓存格式'].join('\n');
+    $('ollamaCommand').value='# Whisper 是语音识别模型，本生成器不为它生成 Ollama LLM 命令。\n# 请使用 whisper.cpp 或其他支持 Whisper 的转写框架。';
+    $('vllmCommand').value='# Whisper 应使用音频转写接口。\n# 请按所安装 vLLM 版本的 Whisper / 音频指南配置，不能套用文本生成命令。';
+    $('llamaNote').textContent='语音模型仅作容量参考；上方为 whisper.cpp 示例，与当前权重或 KV 量化无对应保证。';
+    $('ollamaNote').textContent='本页 Ollama 生成器用于文本 LLM。'; $('vllmNote').textContent='音频输入、转写 API 和硬件支持须单独配置。'; return;
+  }
+  const tag=quant.format==='gguf' ? quant.fileTag : 'Q4_K_M';
+  const filePath='./'+model.slug+'-'+tag+'.gguf';
+  const ollamaName=(model.ollama || model.id).toLowerCase().replace(/[^a-z0-9._:-]/g,'-');
+  const prefix=quant.format==='gguf' ? [] : ['# 当前 '+quant.short+' 是 safetensors 量化，llama.cpp / Ollama 不能直接载入','# 下列模板需另备 Q4_K_M GGUF；文件和权重占用均不同于当前 AWQ / GPTQ 估算',''];
+  const split=gpu.count > 1 ? ' --split-mode layer --tensor-split '+Array(gpu.count).fill('1').join(',') : '';
+  const kvArgs=' --cache-type-k '+cache.llama+' --cache-type-v '+cache.llama;
+  $('llamaCommand').value=[...prefix,'# 单轮推理：每请求上下文','llama-cli -m '+filePath+' -c '+context+' -ngl 999 --flash-attn on'+kvArgs+split+' -n 512','','# API 服务：总上下文 = 每请求上下文 × 并发数','llama-server -m '+filePath+' -c '+(context*batch)+' -ngl 999 --flash-attn on'+kvArgs+split+' --parallel '+batch+' --host 127.0.0.1 --port 8080'].join('\n');
+  $('ollamaCommand').value=[...prefix,'# 将以下三行保存为 Modelfile；文件名需与实际文件一致','FROM '+filePath,'PARAMETER num_ctx '+context,'PARAMETER num_batch '+Math.max(128,Math.min(2048,context)),'','# 终端 1：停止已有服务，再用以下环境变量启动（POSIX shell）','OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE='+cache.ollama+' OLLAMA_NUM_PARALLEL='+batch+' OLLAMA_CONTEXT_LENGTH='+context+(gpu.count > 1 ? ' OLLAMA_SCHED_SPREAD=true' : '')+' ollama serve','','# 终端 2：创建并运行','ollama create '+ollamaName+' -f Modelfile','ollama run '+ollamaName].join('\n');
+  const repo=model.repo || './'+model.slug;
+  const common=' --max-model-len '+context+' --gpu-memory-utilization '+Math.min(.95,Math.max(.5,(gpu.unitVram-1)/gpu.unitVram)).toFixed(2)+' --max-num-seqs '+batch+' --tensor-parallel-size '+gpu.count;
+  let kvFlag=' --kv-cache-dtype auto';
+  const vPrefix=[];
+  let cacheNote=' KV auto 随模型 dtype 使用 FP16/BF16，两者均为 2 字节。';
+  if (cache.id==='q8') {
+    kvFlag=' --kv-cache-dtype fp8 --calculate-kv-scales';
+    vPrefix.push('# vLLM 使用 FP8 KV；这不是 llama.cpp 的 Q8_0，需 GPU / 后端支持 FP8');
+    cacheNote=' 所选 Q8 在此映射为 FP8 KV；FP8 通常为 1 字节 / 元素，与本页含块开销的 Q8_0 估算略有差别。需硬件、架构及版本支持 FP8 和动态 scale。';
+  } else if (cache.id==='q4') {
+    const fallback=estimate(model,quant,context,batch,gpu,KV_CACHES[0]);
+    vPrefix.push('# 当前选择 Q4 KV：通用 vLLM 后端没有统一可用的 Q4 KV 参数','# 以下明确回退为 FP16/BF16 KV（auto），不对应页面 Q4 容量结果','# 回退预计总占用 '+formatGB(fallback.total)+' GB；'+(fallback.fits ? '按总容量估算可容纳，仍需检查逐卡分配' : '已超过所选总容量，请先调整配置'));
+    cacheNote=' Q4 KV 未生成虚构参数；本模板回退 auto（FP16/BF16），预计总占用 '+formatGB(fallback.total)+' GB，与本页 Q4 结果不同。';
+  }
+  let serve;
+  if (quant.id==='fp16' || quant.id==='bf16') {
+    serve='vllm serve '+repo+' --dtype '+(quant.id==='bf16' ? 'bfloat16' : 'float16');
+    $('vllmNote').textContent='使用原始模型仓库并指定 dtype；需安装支持该架构的 vLLM 版本。';
+  } else if (quant.format==='gguf') {
+    vPrefix.push('# 先准备本地 GGUF 文件；分词器使用原始模型仓库');
+    serve='vllm serve '+filePath+' --tokenizer '+repo+' --quantization gguf --dtype float16';
+    $('vllmNote').textContent='GGUF 支持依赖版本、架构和分片方式；Q8_0 权重量化不等同于 bitsandbytes INT8。';
+  } else {
+    const localPath='./'+model.slug+'-'+quant.id;
+    vPrefix.push('# 先将匹配架构的 '+quant.short+' 权重放到 '+localPath,'# 原始 FP16/BF16 权重不能仅靠添加参数变成 AWQ/GPTQ');
+    serve='vllm serve '+localPath+' --quantization '+quant.id+' --dtype float16';
+    $('vllmNote').textContent='需真实的 '+quant.short+' 权重和匹配配置；并非所有架构都支持该量化后端。';
+  }
+  $('vllmCommand').value=[...vPrefix,serve+common+kvFlag].join('\n'); $('vllmNote').textContent+=cacheNote;
+  $('llamaNote').textContent='请准备对应 GGUF 并确认架构及 KV 格式支持；量化 V 缓存需可用的 Flash Attention。服务总上下文已乘以并发数，全层 GPU 加载要求权重和缓存可驻留。'+(quant.format!=='gguf' ? ' 当前为另备 Q4_K_M GGUF 的模板，页面权重数值仍按所选 '+quant.short+' 计算。' : '');
+  $('ollamaNote').textContent='Modelfile 与终端命令分开使用；num_batch 是提示词处理批量，并发由 OLLAMA_NUM_PARALLEL 设置。KV 量化需 Flash Attention 与架构支持；已有后台服务需重启以应用环境变量。';
+  if (gpu.count > 1) {
+    $('llamaNote').textContent+=' 多卡模板按层拆分并等比分配；页面速度统一采用 0.85 并行折扣，实际按层拆分效率可能不同。';
+    $('ollamaNote').textContent+=' 已启用跨可见 GPU 分配；Ollama 不提供此处的严格卡数参数，请在服务环境中仅暴露所需的 '+gpu.count+' 张 GPU。';
+    $('vllmNote').textContent+=' 已设置 '+gpu.count+' 路张量并行；请提供足够的可见 GPU，并检查逐卡分配与互联。';
+    if (model.attentionHeads && model.attentionHeads%gpu.count!==0) $('vllmNote').textContent+=' 当前注意力头数不能被卡数整除，常规张量并行可能拒绝启动。';
+  }
+  if (model.kvType==='mla' || model.kvType==='hybrid') {
+    $('llamaNote').textContent+=' MLA / 混合注意力可能使用专用缓存路径，本页低精度容量为近似，不保证后端支持。';
+    $('ollamaNote').textContent+=' MLA / 混合注意力的 KV 精度支持需核对后端。';
+    $('vllmNote').textContent+=' MLA / 混合注意力可能使用专用缓存，须核对对应后端的 KV dtype 支持。';
+  }
+  if (gpu.unified) $('vllmNote').textContent+=' Apple 设备优先使用 Metal 后端的 llama.cpp / Ollama，此 vLLM 模板不保证可在 Mac 运行。';
+  if (gpu.amd) $('vllmNote').textContent+=' AMD 需兼容的 ROCm 环境；FP8 与量化后端支持取决于具体硬件。';
+  if (context > model.maxContext) {
+    $('llamaNote').textContent+=' 当前上下文超限，请先调低。'; $('ollamaNote').textContent+=' 当前上下文超限。'; $('vllmNote').textContent+=' 当前上下文超限，框架可能拒绝命令。';
+  } else if (model.nativeContext && context > model.nativeContext) {
+    ['llamaNote','ollamaNote','vllmNote'].forEach((id) => { $(id).textContent+=' 当前上下文需另配 YaRN / RoPE 扩展，本模板未自动添加。'; });
+  }
+}
+
+function syncCompareControls() {
+  const query=$('compareSearch').value; let visible=0;
+  compareControls.forEach((control,id) => {
+    const model=getModel(id); const checked=compareIds.includes(id); const disabled=compareIds.length >= 4 && !checked;
+    control.input.checked=checked; control.input.disabled=disabled; control.input.setAttribute('aria-label','对比 '+model.name); control.title.textContent=model.name; control.label.classList.toggle('disabled',disabled);
+    const show=matchesSearch(model,query); control.label.classList.toggle('hidden',!show); if (show) visible++;
+  });
+  $('compareCount').textContent=compareIds.length+' / 4';
+  $('compareStatus').textContent=visible===0 ? '没有匹配模型。' : compareIds.length >= 4 ? '已选满 4 个；取消任意已选项后可继续添加。' : '已选 '+compareIds.length+' 个，还可选择 '+(4-compareIds.length)+' 个。';
+  $('addCurrentModel').disabled=compareIds.length >= 4 || compareIds.includes($('modelSelect').value);
+  const chips=$('compareChips'); chips.replaceChildren();
+  compareIds.forEach((id) => {
+    const model=getModel(id); const button=node('button','model-chip',model.name+' ×'); button.type='button'; button.setAttribute('aria-label','从对比中移除 '+model.name);
+    button.addEventListener('click',() => { compareIds=compareIds.filter((value) => value!==id); updateAll(); }); chips.appendChild(button);
+  });
+}
+function renderComparison(gpu,context,batch,currentQuant,cache) {
+  syncCompareControls(); const models=compareIds.map(getModel);
+  $('compareTableWrap').classList.toggle('hidden',!models.length); $('compareEmpty').classList.toggle('hidden',Boolean(models.length));
+  const table=$('compareTable'); table.replaceChildren(); if (!models.length) return;
+  table.appendChild(node('caption','',gpu.name+' · 总容量 '+formatNumber(gpu.vram)+' GB · 有效带宽 '+formatNumber(gpu.bandwidth)+' GB/s · '+cache.label+' KV · 每请求 '+exactContext(context)+' · '+batch+' 路并发'));
+  const head=node('thead'); const headRow=node('tr'); const first=node('th','','量化 / 指标'); first.scope='col'; headRow.appendChild(first);
+  models.forEach((model) => {
+    const cell=node('th'); cell.scope='col'; cell.dataset.model=model.id;
+    const button=node('button','compare-model-btn',model.name); button.type='button'; button.setAttribute('aria-label','切换主计算为 '+model.name); button.addEventListener('click',() => chooseModel(model.id));
+    cell.append(button,node('span','table-meta','约 '+model.params+'B'+(model.activeParams ? ' / 激活 '+model.activeParams+'B' : '')+' · 上限 '+formatContext(model.maxContext)));
+    if (context > model.maxContext) cell.appendChild(node('span','table-meta table-warning','当前上下文超限'));
+    if (model.reference) cell.appendChild(node('span','table-meta table-warning','非 LLM · 数值仅参考')); headRow.appendChild(cell);
+  });
+  head.appendChild(headRow); table.appendChild(head); const body=node('tbody');
+  const kvRow=node('tr'); const kvTitle=node('th','','KV / 状态 · '+cache.label); kvTitle.scope='row'; kvRow.appendChild(kvTitle);
+  models.forEach((model) => kvRow.appendChild(node('td','',formatGB(estimate(model,currentQuant,context,batch,gpu,cache).kv)+' GB'))); body.appendChild(kvRow);
+  const ids=[...COMPARE_QUANTS]; if (!ids.includes(currentQuant.id)) ids.unshift(currentQuant.id);
+  ids.forEach((id) => {
+    const quant=QUANTS.find((item) => item.id===id); const results=models.map((model) => estimate(model,quant,context,batch,gpu,cache));
+    const eligible=results.map((result,index) => !models[index].reference && result.contextValid);
+    const weights=results.filter((_,index) => eligible[index]).map((result) => result.weight);
+    const totals=results.filter((_,index) => eligible[index]).map((result) => result.total);
+    const speeds=results.filter((result,index) => eligible[index] && result.speed).map((result) => result.speed.center);
+    const minWeight=weights.length ? Math.min(...weights) : null; const minTotal=totals.length ? Math.min(...totals) : null; const maxSpeed=speeds.length ? Math.max(...speeds) : null;
+    const group=node('tr','quant-group'+(currentQuant.id===id ? ' current' : '')); const groupTitle=node('th','',quant.short+' · ≈'+quant.bytes.toFixed(4)+' B/权重'+(currentQuant.id===id ? ' · 当前量化' : ''));
+    groupTitle.colSpan=models.length+1; groupTitle.setAttribute('scope','colgroup'); group.appendChild(groupTitle); body.appendChild(group);
+    ['weight','total','fit','speed'].forEach((kind) => {
+      const row=node('tr'); row.dataset.quant=id; row.dataset.metric=kind;
+      const title=node('th','',{weight:'权重占用',total:'总占用',fit:'能否装下',speed:'单请求估 tok/s'}[kind]); title.scope='row'; row.appendChild(title);
+      results.forEach((result,index) => {
+        const model=models[index]; const cell=node('td'); cell.dataset.model=model.id; let best=false;
+        if (kind==='weight') { cell.textContent=formatGB(result.weight)+' GB'; best=eligible[index] && minWeight!==null && Math.abs(result.weight-minWeight)<1e-9; }
+        else if (kind==='total') { cell.textContent=formatGB(result.total)+' GB'; best=eligible[index] && minTotal!==null && Math.abs(result.total-minTotal)<1e-9; }
+        else if (kind==='fit') {
+          cell.textContent=result.fits ? result.remaining < gpu.vram*.15 ? '能装下 · 余量少' : '能装下' : '超出 '+formatGB(-result.remaining)+' GB';
+          cell.classList.add(!result.fits ? 'fit-fail' : result.remaining < gpu.vram*.15 ? 'fit-tight' : 'fit-pass');
+          if (!result.contextValid) cell.appendChild(node('span','table-meta table-warning','容量判断；上下文超限'));
+          if (model.reference) cell.appendChild(node('span','table-meta','仅参考'));
+        } else { cell.textContent=speedText(model,result); best=Boolean(eligible[index] && result.speed && maxSpeed!==null && Math.abs(result.speed.center-maxSpeed)<1e-9); }
+        if (best) { cell.classList.add('best'); cell.title='本行最佳（可并列）'; } row.appendChild(cell);
+      }); body.appendChild(row);
+    });
+  }); table.appendChild(body);
+}
+
+function mdCell(value) { return String(value).split('|').join('／').split('\n').join(' ').split('\r').join(' '); }
+function updateReport(model,quant,context,batch,gpu,cache,result,recommendations) {
+  const now=new Date(); const created=now.toLocaleString('zh-CN',{hour12:false});
+  const config=[
+    ['模型',model.name+'（约 '+model.params+'B'+(model.activeParams ? '，激活约 '+model.activeParams+'B' : '')+'）'],
+    ['结构',model.layers+' 层；隐藏维度 '+model.hidden+'；KV 头 '+model.kvHeads+'；注意力头 '+(model.attentionHeads || '未知')+'；头维度 '+(model.headDim || (model.attentionHeads ? formatNumber(model.hidden/model.attentionHeads) : '未知，按隐藏维度近似'))],
+    ['许可',model.license],['权重量化',quant.label+'（约 '+quant.bytes+' 字节 / 权重）'],['KV Cache',cache.label+'（约 '+cache.bytes+' 字节 / 元素；混合注意力的 FP32 状态另计）'],
+    ['每请求上下文',exactContext(context)],['模型上下文上限',exactContext(model.maxContext)],['并发请求数',batch],['设备',gpu.baseName],['设备数量',gpu.count],
+    ['单设备容量',formatGB(gpu.unitVram)+' GB'],['标称总容量',formatGB(gpu.vram)+' GB'],['单设备理论带宽',formatNumber(gpu.unitBandwidth)+' GB/s'],['理论总带宽',formatNumber(gpu.rawBandwidth)+' GB/s'],['并行效率',gpu.count > 1 ? '每卡 0.85；有效总带宽 = 单卡带宽 × 卡数 × 0.85' : '1.00（单设备）'],['估算有效带宽',formatNumber(gpu.bandwidth)+' GB/s']
+  ];
+  const metrics=[['完整权重',formatGB(result.weight)+' GB'],['KV / 注意力状态',formatGB(result.kv)+' GB'],['运行时开销','1.00 GB（参考范围 0.50–1.50 GB，全局中值）'],['预计总占用',formatGB(result.total)+' GB'],['预计剩余容量',(result.remaining < 0 ? '−' : '')+formatGB(Math.abs(result.remaining))+' GB'],['容量使用率',formatNumber(result.total/gpu.vram*100)+'%'],['单请求解码速度',speedText(model,result)]];
+  const notes=[result.kvInfo.note,$('speedNote').textContent,$('pressureNote').textContent,parallelDescription(gpu),'总占用 = 完整权重 + KV / 注意力状态 + 全局 1 GB 开销。采用十进制 GB 与设备标称容量，未校正 GB/GiB、驱动、临时工作区；速度不包含预填充性能。','量化推荐按每权重字节数排序并筛选容量余量，不代表质量或速度实测排名；不同格式需匹配的权重与框架。'];
+  if ($('contextWarning').textContent) notes.push($('contextWarning').textContent);
+  if (gpu.unified) notes.push('统一内存由系统与应用共享，请额外预留系统余量；通用 Mac 条目带宽仅为假设参考值。');
+  if (gpu.count > 1) notes.push('多卡容量相加以框架可拆分为前提；需检查逐卡分配、可见设备与互联。通信缓冲和多进程可能使实际开销高于全局 1 GB 中值。');
+  const commands=[{title:'llama.cpp',text:$('llamaCommand').value,note:$('llamaNote').textContent},{title:'Ollama',text:$('ollamaCommand').value,note:$('ollamaNote').textContent},{title:'vLLM',text:$('vllmCommand').value,note:$('vllmNote').textContent}];
+  const fence=String.fromCharCode(96).repeat(3);
+  const lines=['# 本地大模型部署报告','','- 工具版本：v3','- 生成时间：'+created,'','## 部署配置','','| 项目 | 配置 |','| --- | --- |',...config.map(([key,value]) => '| '+mdCell(key)+' | '+mdCell(value)+' |')];
+  if (model.repo) lines.push('','模型来源：https://huggingface.co/'+model.repo);
+  if (gpu.source) lines.push('','设备规格来源：'+gpu.source);
+  lines.push('','## 占用与性能','','| 指标 | 估算 |','| --- | --- |',...metrics.map(([key,value]) => '| '+mdCell(key)+' | '+mdCell(value)+' |'),'','## 部署结论','',verdictText(model,result,gpu),'','## 量化推荐','');
+  recommendations.forEach((option) => lines.push('- '+option.title+'：'+(option.quant ? option.quant.short : '无可行量化')+'；'+option.detail));
+  lines.push('','## 启动命令','');
+  commands.forEach((command) => lines.push('### '+command.title,'',fence+'sh',command.text,fence,'',command.note,''));
+  lines.push('## 估算口径与注意事项','',...notes.map((note) => '- '+note),'','本报告由浏览器本地生成；未下载或验证模型文件，实际部署以权重、框架支持与实测结果为准。','');
+  reportText=lines.join('\n'); $('reportMarkdown').value=reportText;
+  const dateStamp=now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'-'+String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0');
+  reportFileName='deployment-v3-'+model.slug+'-'+dateStamp+'.md';
+  const article=$('printReport'); article.replaceChildren();
+  article.append(node('h1','','本地大模型部署报告'),node('p','','工具版本 v3 · 生成时间 '+created));
+  const printTable=(title,rows) => {
+    article.appendChild(node('h2','',title)); const table=node('table'); const body=node('tbody');
+    rows.forEach(([key,value]) => { const row=node('tr'); const th=node('th','',key); th.scope='row'; row.append(th,node('td','',String(value))); body.appendChild(row); }); table.appendChild(body); article.appendChild(table);
+  };
+  printTable('部署配置',config); printTable('占用与性能',metrics);
+  article.append(node('h2','','部署结论'),node('p','',verdictText(model,result,gpu)),node('h2','','量化推荐'));
+  const recList=node('ul'); recommendations.forEach((option) => recList.appendChild(node('li','',option.title+'：'+(option.quant ? option.quant.short : '无可行量化')+'；'+option.detail))); article.appendChild(recList);
+  article.appendChild(node('h2','','启动命令'));
+  commands.forEach((command) => article.append(node('h3','',command.title),node('pre','',command.text),node('p','',command.note)));
+  article.appendChild(node('h2','','估算口径与注意事项')); const noteList=node('ul'); notes.forEach((note) => noteList.appendChild(node('li','',note))); article.appendChild(noteList);
+  if (model.repo) article.appendChild(node('p','','模型来源：https://huggingface.co/'+model.repo));
+  if (gpu.source) article.appendChild(node('p','','设备规格来源：'+gpu.source));
+}
+function downloadReport() {
+  let url;
+  try {
+    const blob=new Blob([reportText],{type:'text/markdown;charset=utf-8'}); url=URL.createObjectURL(blob);
+    const link=node('a'); link.href=url; link.download=reportFileName; link.style.display='none'; document.body.appendChild(link);
+    try { link.click(); } finally { link.remove(); }
+    $('reportStatus').textContent='已发起下载：'+reportFileName;
+    const downloadUrl=url; window.setTimeout(() => URL.revokeObjectURL(downloadUrl),10000);
+  } catch (error) {
+    if (url) URL.revokeObjectURL(url);
+    $('reportStatus').textContent='当前环境无法下载文件，请使用“复制 Markdown”或展开预览手动保存。';
+  }
+}
+
+function activateTab(name) {
+  activeTab=['llama','ollama','vllm'].includes(name) ? name : 'llama';
+  document.querySelectorAll('.tab').forEach((tab) => { const active=tab.dataset.tab===activeTab; tab.classList.toggle('active',active); tab.setAttribute('aria-selected',String(active)); tab.tabIndex=active ? 0 : -1; });
+  document.querySelectorAll('.command-pane').forEach((pane) => pane.classList.toggle('active',pane.id==='pane-'+activeTab));
+}
+function setDefaults() {
+  $('modelSelect').value='qwen3-8b'; $('gpuSelect').value='rtx4090'; $('quant-q4km').checked=true; $('gpuCount').value='1'; $('kvCacheSelect').value='fp16';
+  Object.entries(NUMERIC_FIELDS).forEach(([id,rule]) => { $(id).value=String(rule.value); });
+  $('customModelName').value='Custom-7B'; $('contextRange').value='8192'; compareIds=[...DEFAULT_COMPARE]; activateTab('llama');
+}
+function encodeState() {
+  const params=new URLSearchParams();
+  params.set('v','3'); params.set('model',$('modelSelect').value); params.set('quant',selectedQuant().id); params.set('context',String(readNumber('contextNumber'))); params.set('batch',String(readNumber('batchInput')));
+  params.set('gpu',$('gpuSelect').value); params.set('gpuCount',String(selectedGpu().count)); params.set('kvCache',selectedCache().id); params.set('compare',compareIds.join(',')); params.set('tab',activeTab);
+  Object.keys(NUMERIC_FIELDS).forEach((id) => { if (id!=='contextNumber' && id!=='batchInput') params.set(id,String(readNumber(id))); });
+  params.set('customModelName',$('customModelName').value.slice(0,40)); return params.toString();
+}
+function restoreHash() {
+  setDefaults(); restoreMessage=''; const raw=window.location.hash.slice(1);
+  if (!raw) { closePicker(); return; }
+  if (raw.length > 20000) { restoreMessage='链接参数过长，已恢复默认配置。'; closePicker(); return; }
+  const params=new URLSearchParams(raw);
+  if (params.has('v') && !['2','3'].includes(params.get('v'))) restoreMessage='已按 v3 可识别字段恢复链接。';
+  else if (params.get('v')==='2') restoreMessage='已兼容恢复 v2 配置；未提供的新字段默认使用单卡与 FP16 KV。';
+  if (params.has('model')) { const id=params.get('model'); if (MODELS.some((model) => model.id===id)) $('modelSelect').value=id; else restoreMessage='链接中的模型未收录，已使用默认模型。'; }
+  if (params.has('gpu')) { const id=params.get('gpu'); if (GPUS.some((gpu) => gpu.id===id)) $('gpuSelect').value=id; else restoreMessage='链接中的设备未收录，已使用默认设备。'; }
+  if (params.has('quant')) { const quant=QUANTS.find((item) => item.id===params.get('quant')); if (quant) $('quant-'+quant.id).checked=true; }
+  if (['1','2','4'].includes(params.get('gpuCount'))) $('gpuCount').value=params.get('gpuCount');
+  if (KV_CACHES.some((item) => item.id===params.get('kvCache'))) $('kvCacheSelect').value=params.get('kvCache');
+  Object.entries(NUMERIC_FIELDS).forEach(([id,rule]) => { const key=id==='contextNumber' ? 'context' : id==='batchInput' ? 'batch' : id; if (params.has(key)) $(id).value=String(boundedNumber(params.get(key),rule)); });
+  if (params.has('customModelName')) $('customModelName').value=params.get('customModelName').slice(0,40);
+  if (params.has('compare')) compareIds=[...new Set(params.get('compare').split(',').filter((id) => MODELS.some((model) => model.id===id)))].slice(0,4);
+  activateTab(params.get('tab') || 'llama'); closePicker();
+}
+function syncHash() {
+  const hash='#'+encodeState();
+  if (window.location.hash!==hash) { try { window.history.replaceState(window.history.state,'',hash); historyLimited=false; } catch (error) { historyLimited=true; } }
+  $('shareStatus').textContent=historyLimited ? '当前环境限制地址栏更新；“复制分享链接”仍包含全部配置。' : restoreMessage || '配置自动同步至 URL：模型、量化、卡数、KV、自定义参数及对比选择均可恢复。';
+}
+function renderValidation() {
+  let invalid=false;
+  Object.entries(NUMERIC_FIELDS).forEach(([id,rule]) => {
+    const input=$(id); const raw=input.value.trim(); const number=Number(raw);
+    const bad=raw==='' || !Number.isFinite(number) || number < rule.min || number > rule.max || Boolean(rule.integer && !Number.isInteger(number));
+    if (bad) input.setAttribute('aria-invalid','true'); else input.removeAttribute('aria-invalid');
+    if (bad && !input.closest('.hidden')) invalid=true;
+  });
+  $('inputNotice').classList.toggle('hidden',!invalid);
+  $('inputNotice').textContent=invalid ? '存在空值或超出范围的数字：当前按安全默认值或边界值计算，结束编辑后自动修正；整数项会四舍五入。' : '';
+}
+function updateAll() {
+  const model=selectedModel(); const quant=selectedQuant(); const gpu=selectedGpu(); const cache=selectedCache();
+  const context=readNumber('contextNumber'); const batch=readNumber('batchInput');
+  $('gpuCount').disabled=Boolean(gpu.unified); $('gpuCount').value=String(gpu.count);
+  $('customModelFields').classList.toggle('hidden',model.id!=='custom'); $('customGpuFields').classList.toggle('hidden',gpu.id!=='custom');
+  if (!pickerIsOpen()) $('modelSearch').value=model.name;
+  $('contextRange').value=String(context); $('contextRange').setAttribute('aria-valuetext',context+' tokens');
+  if (document.activeElement!==$('contextNumber')) $('contextNumber').value=String(context);
+  if (document.activeElement!==$('batchInput')) $('batchInput').value=String(batch);
+  $('contextDisplay').textContent=formatContext(context)+' tokens';
+  updateModelMeta(model,context); updateGpuMeta(gpu); renderValidation();
+  const result=estimate(model,quant,context,batch,gpu,cache); const recommendations=getRecommendations(model,context,batch,gpu,cache);
+  renderResult(model,quant,gpu,context,batch,cache,result,recommendations); buildCommands(model,quant,context,batch,gpu,cache); renderComparison(gpu,context,batch,quant,cache);
+  updateReport(model,quant,context,batch,gpu,cache,result,recommendations); syncPresets(model,quant,context,batch,gpu,cache); syncHash();
+}
+function legacyCopy(text) {
+  const previousFocus=document.activeElement; const temp=node('textarea'); temp.value=text; temp.readOnly=true; temp.style.position='fixed'; temp.style.left='-9999px'; temp.style.top='0'; document.body.appendChild(temp);
+  let copied=false;
+  try { temp.focus(); temp.select(); temp.setSelectionRange(0,temp.value.length); copied=Boolean(document.execCommand('copy')); } catch (error) { copied=false; }
+  finally { temp.remove(); if (previousFocus && typeof previousFocus.focus==='function') previousFocus.focus({preventScroll:true}); }
+  return copied;
+}
+async function copyText(text,button) {
+  if (!button.dataset.originalLabel) button.dataset.originalLabel=button.textContent;
+  window.clearTimeout(copyTimers.get(button)); let copied=false;
+  if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText==='function') { try { await navigator.clipboard.writeText(text); copied=true; } catch (error) { copied=false; } }
+  if (!copied) copied=legacyCopy(text);
+  if (copied) { button.textContent='已复制'; $('copyFallback').classList.add('hidden'); $('copyFeedback').textContent='已复制到剪贴板。'; }
+  else { button.textContent='请手动复制'; $('copyFallback').classList.remove('hidden'); $('copyFallbackText').value=text; $('copyFallbackText').focus(); $('copyFallbackText').select(); $('copyFeedback').textContent='自动复制不可用，已展开并选中文本，请手动复制。'; }
+  if (button.id==='copyReportButton') $('reportStatus').textContent=copied ? 'Markdown 部署报告已复制。' : '请复制页面上方已选中的报告全文。';
+  copyTimers.set(button,window.setTimeout(() => { button.textContent=button.dataset.originalLabel; },1600));
+}
+function setupEvents() {
+  $('modelSelect').addEventListener('change',() => { closePicker(); updateAll(); });
+  ['gpuSelect','gpuCount','kvCacheSelect'].forEach((id) => $(id).addEventListener('change',updateAll));
+  Object.keys(NUMERIC_FIELDS).forEach((id) => {
+    const input=$(id); input.addEventListener('input',updateAll);
+    const normalize=() => { const value=String(readNumber(id)); const changed=input.value!==value; input.value=value; if (changed) updateAll(); else renderValidation(); };
+    input.addEventListener('change',() => { input.value=String(readNumber(id)); updateAll(); }); input.addEventListener('blur',normalize);
+  });
+  $('customModelName').addEventListener('input',updateAll);
+  $('contextRange').addEventListener('input',() => { $('contextNumber').value=$('contextRange').value; updateAll(); });
+  document.querySelectorAll('[data-context]').forEach((button) => button.addEventListener('click',() => { $('contextNumber').value=button.dataset.context; updateAll(); }));
+  $('modelSearch').addEventListener('focus',() => { openPicker(''); $('modelSearch').select(); });
+  $('modelSearch').addEventListener('input',() => openPicker($('modelSearch').value));
+  $('modelToggle').addEventListener('click',() => { const wasOpen=pickerIsOpen(); $('modelSearch').focus(); if (wasOpen) closePicker(); else openPicker(''); });
+  $('modelSearch').addEventListener('keydown',(event) => {
+    if (event.isComposing) return;
+    if (event.key==='ArrowDown' || event.key==='ArrowUp') {
+      event.preventDefault(); if (!pickerIsOpen()) { openPicker(''); return; }
+      if (pickerModels.length) pickerIndex=(pickerIndex+(event.key==='ArrowDown' ? 1 : -1)+pickerModels.length)%pickerModels.length; markPickerActive(true);
+    } else if (event.key==='Enter') { event.preventDefault(); if (pickerIsOpen() && pickerModels[pickerIndex]) chooseModel(pickerModels[pickerIndex].id); else openPicker(''); }
+    else if (event.key==='Escape') { event.preventDefault(); closePicker(); }
+    else if (event.key==='Tab') closePicker();
+    else if (pickerIsOpen() && (event.key==='Home' || event.key==='End')) { event.preventDefault(); pickerIndex=event.key==='Home' ? 0 : pickerModels.length-1; markPickerActive(true); }
+  });
+  $('modelPicker').addEventListener('focusout',(event) => { if (!$('modelPicker').contains(event.relatedTarget)) closePicker(); });
+  document.addEventListener('pointerdown',(event) => { if (!$('modelPicker').contains(event.target)) closePicker(); });
+  $('compareSearch').addEventListener('input',syncCompareControls);
+  $('addCurrentModel').addEventListener('click',() => { const id=$('modelSelect').value; if (compareIds.length < 4 && !compareIds.includes(id)) { compareIds.push(id); updateAll(); } });
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.addEventListener('click',() => { activateTab(tab.dataset.tab); syncHash(); });
+    tab.addEventListener('keydown',(event) => {
+      const names=['llama','ollama','vllm']; let index=names.indexOf(activeTab);
+      if (event.key==='ArrowRight') index=(index+1)%names.length; else if (event.key==='ArrowLeft') index=(index+names.length-1)%names.length; else if (event.key==='Home') index=0; else if (event.key==='End') index=names.length-1; else return;
+      event.preventDefault(); activateTab(names[index]); $('tab-'+names[index]).focus(); syncHash();
+    });
+  });
+  document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click',() => copyText($(button.dataset.copy).value,button)));
+  $('shareButton').addEventListener('click',() => copyText(window.location.href.split('#')[0]+'#'+encodeState(),$('shareButton')));
+  $('copyReportButton').addEventListener('click',() => copyText(reportText,$('copyReportButton')));
+  $('downloadReportButton').addEventListener('click',downloadReport);
+  $('printReportButton').addEventListener('click',() => window.print());
+  window.addEventListener('hashchange',() => { restoreHash(); updateAll(); });
+}
+populateSelectors();
+restoreHash();
+setupEvents();
+updateAll();
+</script>
+</body>
+</html>
